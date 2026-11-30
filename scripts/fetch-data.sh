@@ -105,8 +105,16 @@ else
   log "fetching fontist-archive manifest (no blobs)…"
   rm -rf "$VENDOR/archive-public"
   mkdir -p "$VENDOR"
-  git clone --depth 1 --filter=blob:none --no-checkout \
+  # --sparse + sparse-checkout batches the metadata blob fetch into one
+  # packfile. The former --no-checkout + lazy `checkout HEAD -- metadata`
+  # fetched the same blobs one request at a time and crawled for hours once
+  # archive-public began publishing metadata/.
+  git clone --depth 1 --filter=blob:none --sparse \
     --branch "$ARCHIVE_REF" "$ARCHIVE_REPO" "$VENDOR/archive-public"
+  git -C "$VENDOR/archive-public" sparse-checkout set metadata
+  # fonts.json is a single file (cone mode wants directories); one lazy
+  # blob fetch for it is instant.
+  git -C "$VENDOR/archive-public" checkout HEAD -- fonts.json
 
   # The CDN serves archive-public, so the pinned SHA must always come from
   # there even when the metadata below is read from somewhere else.
