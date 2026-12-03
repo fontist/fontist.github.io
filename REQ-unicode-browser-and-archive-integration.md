@@ -1,10 +1,11 @@
-# REQ: fontist.org — consume ucode Unicode data + panglyph + per-font audit
+# REQ: fontist.org — consume ucode Unicode data + essenfont + per-font audit
 
 This is the requirements document for fontist.org as a consumer of:
 
 1. **ucode** — Unicode-only data (block-feed, per-codepoint JSONs,
    universal glyph set)
-2. **panglyph** — the universal Unicode 17 font
+2. **essenfont** — the universal Unicode 17 font (named panglyph when
+   this document was written)
 3. **fontist-archive-public** — per-font audit data (from ucode) +
    WOFF specimens (from fontisan)
 
@@ -18,7 +19,7 @@ It does NOT own:
 
 - Unicode data (ucode owns this)
 - Font auditing (ucode owns this; runs in archive-private CI)
-- Font assembly (panglyph owns this)
+- Font assembly (essenfont owns this)
 - Font storage (fontist-archive-public owns this)
 
 fontist.org DOES own:
@@ -191,15 +192,18 @@ extraction quality.
 
 **Reference**: TODO.full/38 §Phase F
 
-### R9 — panglyph fallback font
+### R9 — essenfont fallback font
 
 When the active font (or system fallback) doesn't cover a codepoint,
-fall back to panglyph instead of tofu.
+fall back to essenfont instead of tofu. (essenfont is the universal
+Unicode 17 font; it was named panglyph when this document was written.)
 
-**Deliverable**: inject panglyph's WOFF2 as the lowest-priority
-`@font-face` (loaded lazily from `/panglyph/panglyph-unicode17.woff2`).
+**Deliverable**: inject essenfont's per-block WOFF2 as the lowest-priority
+`@font-face` rules with `unicode-range`, so the browser fetches only the
+blocks that render. `scripts/fetch-essenfont.mjs` copies the files from
+essenfont.github.io into `public/fonts/` and generates `fonts.css`.
 
-**Reference**: TODO.full/01 (panglyph vision), TODO.full/38 §Phase A
+**Reference**: TODO.full/01 (universal font vision), TODO.full/38 §Phase A
 
 ## Data flow
 
@@ -210,11 +214,16 @@ fontist-archive-public
    ├── unicode/block-feed/    ← ucode block-feed emitter
    ├── unicode/universal-glyph-set/   ← ucode universal-set build
    ├── unicode/codepoints-{ver}.tar.zst  ← per-cp JSONs (release asset)
-   └── panglyph/              ← panglyph universal font releases
         ▼
    scripts/fetch-data.sh
         ▼
-   public/{coverage,woff,unicode,glyphs,codepoints,panglyph}/
+   public/{coverage,woff,unicode,glyphs,codepoints}/
+
+essenfont.github.io (per-block WOFF2)
+        ▼
+   scripts/fetch-essenfont.mjs
+        ▼
+   public/fonts/ + fonts.css (@font-face unicode-range)
         ▼
    Vue components (UnicodeCharPage, UnicodeBlockPage, FontPicker, etc.)
 ```
@@ -229,7 +238,7 @@ fontist-archive-public
 - [ ] R6: per-codepoint covered/missing indicator
 - [ ] R7: /unicode/best-fonts/{block} exists
 - [ ] R8: /unicode/glyph/{hex} exists
-- [ ] R9: panglyph fallback font injected
+- [ ] R9: essenfont fallback font injected
 
 ## References
 

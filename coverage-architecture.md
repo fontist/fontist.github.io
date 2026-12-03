@@ -35,7 +35,7 @@ You don't interact with them directly — they're called from `bin/build`.
 | Add/edit font formulas | `fontist/formulas` |
 | Fix Unicode data | `fontist/ucode` |
 | Fix font parsing | `fontist/fontisan` |
-| Improve the universal font | `fontist/essenfont` |
+| Improve the universal font | `essenfont/essenfont` |
 
 ## Role Summary (who does what)
 
@@ -433,7 +433,6 @@ fontist.org build.yml
 | Source | Target workflow | Event type | What it syncs |
 |---|---|---|---|
 | ucode `publish-unicode-archive` | archive-public `sync-ucode.yml` | `workflow_run` | `unicode/block-feed/`, `unicode/codepoints/`, `unicode/universal-glyph-set/` |
-| panglyph `v*` tag | archive-public `sync-panglyph.yml` | `repository_dispatch[panglyph-released]` | `panglyph/v{X.Y.Z}/` + manifest |
 
 All sync workflows dispatch fontist.org via the shared
 `bin/trigger-fontist-org-rebuild` script.
