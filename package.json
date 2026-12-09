@@ -36,7 +36,7 @@
     "astro": "^7.4.13",
     "happy-dom": "^21.0.4",
     "js-yaml": "^5.2.1",
-    "newsmlg2": "^0.2.0",
+    "newsmlg2": "^0.2.1",
     "node-html-parser": "^7.0.1",
     "prettier": "^3.8.1",
     "typescript": "^5.9.3",
