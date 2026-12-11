@@ -6483,6 +6483,326 @@ html.dark .ucp-nav-btn:hover { border-color: var(--color-accent); background: va
   .block-name { font-size: 0.8rem; }
 }
 
+  /* ===== Guide shell + sidebar (VitePress parity) ===== */
+.guide-shell {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 56px);
+}
+
+.guide-main { min-width: 0; }
+
+/* The landing island and article pages carry their own padding; inside the
+   shell the sidebar owns the left gutter. */
+.guide-shell .gpi {
+  max-width: none;
+  margin: 0;
+  padding: 3rem 0 2rem;
+}
+
+.guide-sidebar {
+  position: sticky;
+  top: 56px;
+  align-self: start;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 3rem 1.25rem 4rem 0;
+  border-right: 1px solid var(--color-rule);
+}
+
+.guide-sidebar-overview { font-weight: 500; margin-bottom: 0.5rem; }
+
+.guide-sidebar-group { margin-top: 1.5rem; }
+
+.guide-sidebar-heading {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-mute);
+  margin: 0 0 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.guide-sidebar-list { list-style: none; margin: 0; padding: 0; }
+
+.guide-sidebar-link {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-left: 2px solid transparent;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.guide-sidebar-link:hover { color: var(--color-accent); }
+
+.guide-sidebar-link.is-active {
+  color: var(--color-accent);
+  border-left-color: var(--color-accent);
+  background: var(--color-paper-deep);
+  font-weight: 500;
+}
+
+.guide-landing-concepts {
+  max-width: 760px;
+  margin: 1rem 0 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.guide-main > .last-updated { max-width: 760px; }
+
+@media (max-width: 900px) {
+  .guide-shell { grid-template-columns: 1fr; gap: 0; }
+  .guide-sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0.75rem 0 0.5rem;
+    border-right: none;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .guide-sidebar-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+  }
+  .guide-sidebar-group { margin: 0; display: flex; align-items: center; gap: 0.35rem; }
+  .guide-sidebar-heading { display: none; }
+  .guide-sidebar-list { display: flex; gap: 0.35rem; }
+  .guide-sidebar-link {
+    white-space: nowrap;
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.25rem 0.4rem;
+  }
+  .guide-sidebar-link.is-active {
+    border-left-color: transparent;
+    border-bottom-color: var(--color-accent);
+    background: transparent;
+  }
+  .guide-shell .gpi { padding-top: 2rem; }
+}
+
+  /* ===== Document breadcrumbs (integrations) ===== */
+.doc-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-mute);
+  margin-bottom: 3rem;
+}
+
+.doc-crumbs a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.doc-crumbs a:hover { color: var(--color-accent-soft); }
+.doc-crumbs-sep { opacity: 0.5; }
+.doc-crumbs-here {
+  color: var(--color-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40ch;
+}
+
+  /* ===== Last updated (VitePress parity) ===== */
+.last-updated {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 3rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-mute);
+}
+
+.last-updated time {
+  color: var(--color-ink-soft);
+  letter-spacing: 0.08em;
+}
+
+  /* ===== Heading anchors (rehype-autolink-headings) ===== */
+.md-doc :where(h1, h2, h3, h4),
+.guide-content :where(h1, h2, h3, h4) {
+  scroll-margin-top: 5rem;
+}
+
+.heading-anchor {
+  margin-left: 0.45em;
+  color: var(--color-rule-strong);
+  font-family: var(--font-mono);
+  font-size: 0.55em;
+  font-weight: 400;
+  text-decoration: none !important;
+  border-bottom: none !important;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.md-doc :where(h1, h2, h3, h4):hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+.heading-anchor:hover { color: var(--color-accent); }
+
+.heading-anchor .heading-anchor-glyph::after {
+  content: "#";
+}
+
+  /* ===== Code copy buttons (Markdown code blocks) ===== */
+.code-block { position: relative; }
+
+.code-block > pre { padding-right: 4.5rem; }
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  z-index: 2;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  background: var(--color-paper);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.code-block:hover .code-copy-btn,
+.code-copy-btn:focus-visible {
+  opacity: 1;
+}
+
+.code-copy-btn:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.code-copy-btn.is-copied {
+  opacity: 1;
+  color: #fff;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+  .code-copy-btn { opacity: 1; }
+}
+
+  /* ===== Home quick-install copy button ===== */
+.plate-copy {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  z-index: 1;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid rgba(236, 223, 208, 0.35);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--color-term-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.plate-copy:hover { opacity: 1; border-color: var(--color-term-ink); }
+
+.plate-copy.is-copied {
+  opacity: 1;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+  /* ===== Home search (Pagefind UI) ===== */
+.hero .hero-search {
+  margin-top: 28px;
+  max-width: 480px;
+}
+
+.site-search {
+  /* Pagefind UI theming hooks (its component CSS wins specificity otherwise). */
+  --pagefind-ui-scale: 0.85;
+  --pagefind-ui-primary: var(--color-accent);
+  --pagefind-ui-text: var(--color-ink);
+  --pagefind-ui-background: var(--color-paper);
+  --pagefind-ui-border: var(--color-rule);
+  --pagefind-ui-border-radius: 3px;
+  --pagefind-ui-font: var(--font-mono);
+}
+
+.site-search.is-failed { display: none; }
+
+.site-search .pagefind-ui__form::before { display: none; }
+
+.site-search .pagefind-ui__search-input {
+  height: 42px !important;
+  padding: 0 0.9rem !important;
+  border: 1px solid var(--color-rule) !important;
+  border-radius: 3px !important;
+  background: var(--color-paper) !important;
+  color: var(--color-ink) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 13px !important;
+}
+
+.site-search .pagefind-ui__search-input::placeholder { color: var(--color-mute); }
+
+.site-search .pagefind-ui__search-clear {
+  height: 42px !important;
+  padding: 0 0.6rem !important;
+  background: transparent !important;
+  color: var(--color-mute) !important;
+}
+
+.site-search .pagefind-ui__drawer {
+  background: var(--color-paper) !important;
+  border: 1px solid var(--color-rule) !important;
+  border-top: none !important;
+  box-shadow: 0 12px 28px rgba(28, 26, 24, 0.12);
+}
+
+.site-search .pagefind-ui__result { border-color: var(--color-rule) !important; }
+.site-search .pagefind-ui__result-link { color: var(--color-accent) !important; }
+.site-search .pagefind-ui__result-excerpt { color: var(--color-ink-soft) !important; }
+.site-search .pagefind-ui__message { color: var(--color-mute) !important; font-family: var(--font-mono); font-size: 12px; }
+
 } /* end @layer components */
 
 /* ── Utilities layer: loading state, print, reduced motion ──── */

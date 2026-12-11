@@ -49,6 +49,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          # Full history: scripts/gen-last-updated.mjs derives each doc's
+          # "Last updated" date from `git log -1 -- <source>`. A shallow clone
+          # (the default) only sees HEAD and would drop or misdate pages.
+          fetch-depth: 0
 
       # Build-time metadata only: the two registry JSONs and the file manifest.
       # These are never served to a browser, so they can come from the private

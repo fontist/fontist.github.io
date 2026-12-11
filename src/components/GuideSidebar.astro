@@ -1,0 +1,112 @@
+---
+// GuideSidebar — the in-guide table of contents. VitePress rendered a sidebar
+// with an active state on the current page; this restores that navigation for
+// both the guide landing and every article (including nested use-cases).
+import { getCollection } from 'astro:content'
+import { GUIDE_TOPICS, CATEGORY_LABELS, type TopicCategory } from '../lib/guide-data'
+
+interface Props {
+  currentPath?: string
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props
+
+const normalize = (path: string): string => {
+  const trimmed = path.replace(/\/+$/, '')
+  return trimmed || '/'
+}
+const current = normalize(currentPath)
+const isActive = (href: string): boolean => normalize(href) === current
+
+const categoryOrder: TopicCategory[] = ['getting-started', 'workflow', 'typography', 'legal']
+const groups = categoryOrder
+  .map((category) => ({
+    category,
+    label: CATEGORY_LABELS[category],
+    topics: GUIDE_TOPICS.filter((topic) => topic.category === category),
+  }))
+  .filter((group) => group.topics.length > 0)
+
+// Use-case articles are nested in the guide content collection
+// (use-cases/*.mdx); their titles come from frontmatter.
+const useCases = (await getCollection('guide'))
+  .filter((entry) => entry.id.startsWith('use-cases/'))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title))
+---
+
+<aside class="guide-sidebar" aria-label="Guide navigation">
+  <nav class="guide-sidebar-nav">
+    <a
+      href="/guide"
+      class:list={['guide-sidebar-link', 'guide-sidebar-overview', { 'is-active': isActive('/guide') }]}
+      aria-current={isActive('/guide') ? 'page' : undefined}
+    >
+      Guide overview
+    </a>
+
+    {
+      groups.map((group) => (
+        <section class="guide-sidebar-group">
+          <h2 class="guide-sidebar-heading">{group.label}</h2>
+          <ul class="guide-sidebar-list">
+            {group.topics.map((topic) => {
+              const href = `/guide/${topic.slug}`
+              const active = isActive(href)
+              return (
+                <li>
+                  <a
+                    href={href}
+                    class:list={['guide-sidebar-link', { 'is-active': active }]}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {topic.title}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))
+    }
+
+    {
+      useCases.length > 0 && (
+        <section class="guide-sidebar-group">
+          <h2 class="guide-sidebar-heading">Use cases</h2>
+          <ul class="guide-sidebar-list">
+            {useCases.map((entry) => {
+              const href = `/guide/${entry.id}`
+              const active = isActive(href)
+              return (
+                <li>
+                  <a
+                    href={href}
+                    class:list={['guide-sidebar-link', { 'is-active': active }]}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {entry.data.title}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="guide-sidebar-group">
+      <h2 class="guide-sidebar-heading">Integrations</h2>
+      <ul class="guide-sidebar-list">
+        <li>
+          <a
+            href="/integrations/github-actions"
+            class:list={['guide-sidebar-link', { 'is-active': isActive('/integrations/github-actions') }]}
+            aria-current={isActive('/integrations/github-actions') ? 'page' : undefined}
+          >
+            GitHub Actions
+          </a>
+        </li>
+      </ul>
+    </section>
+  </nav>
+</aside>

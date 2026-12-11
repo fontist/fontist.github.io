@@ -1,8 +1,8 @@
 {
   "scripts": {
     "dev": "astro dev",
-    "build": "bash scripts/fetch-data.sh && node scripts/fetch-essenfont.mjs && node scripts/gen-font-families.mjs && node scripts/gen-licenses-index.mjs && node scripts/gen-blog-index.mjs && node scripts/gen-guide-index.mjs && astro build && node scripts/gen-sitemap.mjs && node scripts/emit-newsml.mjs",
-    "build:no-fetch": "node scripts/fetch-essenfont.mjs && node scripts/gen-font-families.mjs && node scripts/gen-licenses-index.mjs && node scripts/gen-blog-index.mjs && node scripts/gen-guide-index.mjs && astro build && node scripts/gen-sitemap.mjs && node scripts/emit-newsml.mjs",
+    "build": "bash scripts/fetch-data.sh && node scripts/fetch-essenfont.mjs && node scripts/gen-font-families.mjs && node scripts/gen-licenses-index.mjs && node scripts/gen-blog-index.mjs && node scripts/gen-guide-index.mjs && node scripts/gen-last-updated.mjs && astro build && node scripts/gen-sitemap.mjs && pagefind --site dist && node scripts/emit-newsml.mjs",
+    "build:no-fetch": "node scripts/fetch-essenfont.mjs && node scripts/gen-font-families.mjs && node scripts/gen-licenses-index.mjs && node scripts/gen-blog-index.mjs && node scripts/gen-guide-index.mjs && node scripts/gen-last-updated.mjs && astro build && node scripts/gen-sitemap.mjs && pagefind --site dist && node scripts/emit-newsml.mjs",
     "emit": "node scripts/emit-newsml.mjs",
     "preview": "astro preview",
     "fetch-data": "bash scripts/fetch-data.sh",
@@ -13,6 +13,8 @@
     "gen-licenses": "node scripts/gen-licenses-index.mjs",
     "gen-blog-index": "node scripts/gen-blog-index.mjs",
     "gen-guide-index": "node scripts/gen-guide-index.mjs",
+    "gen-last-updated": "node scripts/gen-last-updated.mjs",
+    "search-index": "pagefind --site dist",
     "format": "prettier -w .",
     "test": "node --test tests/*.test.mjs src/lib/markdown/__tests__/*.test.ts src/lib/unicode/__tests__/*.test.ts src/lib/fonts/__tests__/*.test.ts src/lib/formulas/__tests__/*.test.ts src/lib/__tests__/*.test.ts scripts/__tests__/*.test.ts scripts/__tests__/*.test.mjs",
     "test:watch": "node --test --watch tests/*.test.mjs src/lib/markdown/__tests__/*.test.ts src/lib/unicode/__tests__/*.test.ts src/lib/fonts/__tests__/*.test.ts src/lib/formulas/__tests__/*.test.ts src/lib/__tests__/*.test.ts scripts/__tests__/*.test.ts scripts/__tests__/*.test.mjs",
@@ -28,6 +30,7 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/vue": "^7.1.6",
     "@types/node": "^25.4.0",
@@ -38,7 +41,10 @@
     "js-yaml": "^5.2.1",
     "newsmlg2": "^0.2.1",
     "node-html-parser": "^7.0.1",
+    "pagefind": "^1.6.0",
     "prettier": "^3.8.1",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0",
     "typescript": "^5.9.3",
     "vite": "^8.1.4",
     "vitest": "^4.1.10"

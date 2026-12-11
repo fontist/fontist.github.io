@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
+import LastUpdated from '../../components/LastUpdated.astro'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 
 export async function getStaticPaths() {
@@ -14,6 +15,7 @@ interface Props { post: CollectionEntry<'blog'> }
 const { post } = Astro.props
 const { Content } = await render(post)
 const { title, description, date, authors } = post.data
+const route = `/blog/${post.id}`
 
 const formattedDate = date
   ? new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -63,6 +65,7 @@ const authorsDisplay = !authors || authors.length === 0
     </div>
 
     <footer class="post-foot">
+      <LastUpdated route={route} />
       <a href="/blog" class="post-back">← Back to the journal</a>
     </footer>
   </article>

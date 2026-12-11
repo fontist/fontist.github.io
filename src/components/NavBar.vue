@@ -46,6 +46,7 @@ const navLinks = [
   { href: '/licenses', label: 'Licenses' },
   { href: '/guide', label: 'Guide' },
   { href: '/unicode', label: 'Unicode' },
+  { href: '/integrations/github-actions', label: 'Integrations' },
   { href: '/about', label: 'About' },
 ]
 
