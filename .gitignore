@@ -22,6 +22,7 @@ dist-ssr
 /public/stats.json
 /public/archive-ref.json
 /public/search-index.json
+/public/data/last-updated.json
 /public/sitemap.xml
 
 # Optional full clone of formulas repo for raw YAML access.

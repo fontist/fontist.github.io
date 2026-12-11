@@ -21,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          # Full history for scripts/gen-last-updated.mjs (git commit dates).
+          fetch-depth: 0
 
       # Same build-time metadata the main build needs — see build.yml.
       - name: Checkout archive-private (metadata only)

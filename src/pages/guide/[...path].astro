@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
+import GuideSidebar from '../../components/GuideSidebar.astro'
+import LastUpdated from '../../components/LastUpdated.astro'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 
 export async function getStaticPaths() {
@@ -14,6 +16,7 @@ interface Props { guide: CollectionEntry<'guide'> }
 const { guide } = Astro.props
 const { Content } = await render(guide)
 const { title, description } = guide.data
+const route = `/guide/${guide.id}`
 ---
 
 <DefaultLayout
@@ -21,24 +24,32 @@ const { title, description } = guide.data
   description={description}
   canonical={`https://www.fontist.org/guide/${guide.id}`}
 >
-  <article class="guide-article">
-    <nav class="guide-crumbs" aria-label="Breadcrumb">
-      <a href="/guide">Guide</a>
-      <span class="guide-crumbs-sep" aria-hidden="true">›</span>
-      <span class="guide-crumbs-here">{title}</span>
-    </nav>
+  <div class="guide-shell">
+    <GuideSidebar currentPath={Astro.url.pathname} />
 
-    <header class="guide-masthead">
-      <p class="guide-kicker">Guide</p>
-      <h1 class="guide-display">{title}</h1>
-      {description && <p class="guide-deck">{description}</p>}
-      <div class="guide-rule-mark" aria-hidden="true"></div>
-    </header>
+    <div class="guide-main">
+      <article class="guide-article">
+        <nav class="guide-crumbs" aria-label="Breadcrumb">
+          <a href="/guide">Guide</a>
+          <span class="guide-crumbs-sep" aria-hidden="true">›</span>
+          <span class="guide-crumbs-here">{title}</span>
+        </nav>
 
-    <div class="guide-content md-doc">
-      <Content />
+        <header class="guide-masthead">
+          <p class="guide-kicker">Guide</p>
+          <h1 class="guide-display">{title}</h1>
+          {description && <p class="guide-deck">{description}</p>}
+          <div class="guide-rule-mark" aria-hidden="true"></div>
+        </header>
+
+        <div class="guide-content md-doc">
+          <Content />
+        </div>
+
+        <LastUpdated route={route} />
+      </article>
     </div>
-  </article>
+  </div>
 </DefaultLayout>
 
 <style>

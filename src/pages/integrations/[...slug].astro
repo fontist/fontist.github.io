@@ -1,0 +1,59 @@
+---
+import DefaultLayout from '../../layouts/DefaultLayout.astro'
+import LastUpdated from '../../components/LastUpdated.astro'
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+
+export async function getStaticPaths() {
+  const docs = await getCollection('integrations')
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }))
+}
+
+interface Props { doc: CollectionEntry<'integrations'> }
+const { doc } = Astro.props
+const { Content } = await render(doc)
+const { title, description } = doc.data
+const route = `/integrations/${doc.id}`
+---
+
+<DefaultLayout
+  title={`${title} — Fontist`}
+  description={description}
+  canonical={`https://www.fontist.org${route}`}
+>
+  <article class="integration-article">
+    <nav class="doc-crumbs" aria-label="Breadcrumb">
+      <a href="/integrations/github-actions">Integrations</a>
+      <span class="doc-crumbs-sep" aria-hidden="true">›</span>
+      <span class="doc-crumbs-here">{title}</span>
+    </nav>
+
+    <div class="md-doc integration-content">
+      <Content />
+    </div>
+
+    <LastUpdated route={route} />
+  </article>
+</DefaultLayout>
+
+<style>
+  @reference "../../styles/main.css";
+
+  .integration-article {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(2rem, 4vw, 3rem) 1.5rem 6rem;
+  }
+
+  .integration-content {
+    font-size: 16.5px;
+    line-height: 1.7;
+  }
+
+  .integration-content :global(h2) {
+    margin-top: 2.8em;
+    margin-bottom: 0.8em;
+  }
+</style>

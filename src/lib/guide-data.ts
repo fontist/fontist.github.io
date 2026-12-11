@@ -30,7 +30,7 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     blurb: 'When multiple formulas ship the same font family — Google, macOS, SIL — how do you pick which one to install?',
     category: 'getting-started',
     readingMinutes: 5,
-    related: ['what-is-formula', 'formula-structure', 'license-considerations'],
+    related: ['what-is-formula', 'formula-structure'],
   },
   {
     slug: 'create-formula',
@@ -63,30 +63,6 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     category: 'workflow',
     readingMinutes: 4,
     related: ['create-formula', 'formula-structure'],
-  },
-  {
-    slug: 'license-considerations',
-    title: 'License Considerations',
-    blurb: 'How to read font licenses for practical use cases: embedding, modifying, bundling in apps, commercial work.',
-    category: 'legal',
-    readingMinutes: 7,
-    related: ['choosing-formula'],
-  },
-  {
-    slug: 'unicode-coverage',
-    title: 'Unicode Coverage Considerations',
-    blurb: 'What to look for when a font needs to cover Latin, CJK, emoji, math, or specialist scripts — and what the gaps mean in practice.',
-    category: 'typography',
-    readingMinutes: 5,
-    related: ['choosing-formula'],
-  },
-  {
-    slug: 'multi-formula',
-    title: 'Working with Multi-Formula Families',
-    blurb: 'When the same family ships under several formulas (e.g., Roboto via google and via macOS), Fontist picks one — here\'s how to control that.',
-    category: 'workflow',
-    readingMinutes: 3,
-    related: ['choosing-formula', 'formula-structure'],
   },
 ]
 

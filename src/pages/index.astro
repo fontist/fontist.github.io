@@ -7,6 +7,8 @@
 // the typing animation starts immediately on page paint.
 import DefaultLayout from '../layouts/DefaultLayout.astro'
 import HomeMotd from '../components/HomeMotd.vue'
+import SiteSearch from '../components/SiteSearch.vue'
+import QuickInstallCopy from '../components/QuickInstallCopy.vue'
 import { loadAllFormulas } from '../lib/formulas/loader'
 import { bucketFormulas } from '../lib/licenses/classifier'
 import { fetchJson } from '../lib/ssr-fetch'
@@ -73,9 +75,11 @@ const instruments = [
               <a class="btn-ink" href="https://www.fontist.org/fontist/" rel="noreferrer">Begin →</a>
               <a class="btn-ghost" href="https://www.fontist.org/fontist/" rel="noreferrer">Read the documentation</a>
             </div>
+            <SiteSearch class="hero-search" client:load />
           </div>
 
           <div class="plate" aria-label="Terminal specimen">
+            <QuickInstallCopy client:load />
             <div><span class="prompt">$</span> gem install fontist fontisan</div>
             <div><span class="prompt">$</span> fontist install "Roboto"</div>
             <div>&nbsp;&nbsp;<span class="ok">✓</span> <span class="out">installed → ~/.fontist/fonts/</span></div>

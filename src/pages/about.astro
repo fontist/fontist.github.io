@@ -1,10 +1,12 @@
 ---
 import DefaultLayout from '../layouts/DefaultLayout.astro'
+import LastUpdated from '../components/LastUpdated.astro'
 import { getEntry, render } from 'astro:content'
 
 const about = await getEntry('pages', 'about')
 const { Content } = await render(about)
 const { title, description } = about.data
+const route = '/about'
 ---
 
 <DefaultLayout
@@ -23,6 +25,8 @@ const { title, description } = about.data
     <div class="about-content md-doc">
       <Content />
     </div>
+
+    <LastUpdated route={route} />
   </article>
 </DefaultLayout>
 

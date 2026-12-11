@@ -43,10 +43,13 @@ const currentPath = Astro.url.pathname
   <body>
     <div class="layout">
       <NavBar client:load currentPath={currentPath} />
-      <main class="main">
+      <main class="main" data-pagefind-body>
         <slot />
       </main>
       <SiteFooter />
     </div>
+    <script>
+      import '../scripts/enhance-docs'
+    </script>
   </body>
 </html>

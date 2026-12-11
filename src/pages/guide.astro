@@ -1,8 +1,34 @@
 ---
 import DefaultLayout from '../layouts/DefaultLayout.astro'
 import GuidePage from '../islands/GuidePage.vue'
+import GuideSidebar from '../components/GuideSidebar.astro'
+import LastUpdated from '../components/LastUpdated.astro'
+import { getCollection, render } from 'astro:content'
+
+// The landing page also renders "Font Concepts" — the long-form reference that
+// public/content/guide/index.md holds and the old GuideIndexPage rendered via
+// marked. It stays in public/ as a static asset; this collection renders it.
+const intro = (await getCollection('guideIntro'))[0]
+const IntroContent = intro ? (await render(intro)).Content : null
+const route = '/guide'
 ---
 
 <DefaultLayout title="The Typography Guide — Fontist">
-  <GuidePage client:load />
+  <div class="guide-shell">
+    <GuideSidebar currentPath={Astro.url.pathname} />
+
+    <div class="guide-main">
+      <GuidePage client:load />
+
+      {
+        IntroContent && (
+          <section class="guide-landing-concepts md-doc" aria-label="Font Concepts">
+            <IntroContent />
+          </section>
+        )
+      }
+
+      <LastUpdated route={route} />
+    </div>
+  </div>
 </DefaultLayout>
