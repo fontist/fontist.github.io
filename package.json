@@ -20,7 +20,8 @@
     "test:watch": "node --test --watch tests/*.test.mjs src/lib/markdown/__tests__/*.test.ts src/lib/unicode/__tests__/*.test.ts src/lib/fonts/__tests__/*.test.ts src/lib/formulas/__tests__/*.test.ts src/lib/__tests__/*.test.ts scripts/__tests__/*.test.ts scripts/__tests__/*.test.mjs",
     "test:vitest": "vitest run",
     "test:vitest:watch": "vitest",
-    "test:all": "npm test && npm run test:vitest"
+    "test:all": "npm test && npm run test:vitest",
+    "check:conformance": "node scripts/site-conformance-check.mjs"
   },
   "type": "module",
   "dependencies": {
