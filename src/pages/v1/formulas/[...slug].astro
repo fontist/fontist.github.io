@@ -1,12 +1,50 @@
 ---
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import DefaultLayout from '../../../layouts/DefaultLayout.astro'
 import FormulaPage from '../../../islands/FormulaPage.vue'
 
-export async function getStaticPaths() {
-  return []
+interface FormulaEntry {
+  slug: string
+  name?: string
+  formulaName?: string
+  licenseName?: string
+  familyCount?: number
+  styleCount?: number
 }
+
+export async function getStaticPaths() {
+  let formulas: FormulaEntry[] = []
+  try {
+    const raw = readFileSync(resolve(process.cwd(), 'public/formulas-data.json'), 'utf8')
+    formulas = JSON.parse(raw) as FormulaEntry[]
+  } catch {
+    return []
+  }
+  return formulas
+    .filter((f) => Boolean(f.slug))
+    .map((f) => ({
+      params: { slug: f.slug },
+      props: { formula: f },
+    }))
+}
+
+interface Props {
+  formula: FormulaEntry
+}
+
+const { slug } = Astro.params
+const { formula } = Astro.props
+const title = formula?.name ? `${formula.name} — Formula — Fontist` : 'Formula — Fontist'
+const description = formula?.name
+  ? `Install ${formula.name} with fontist: ${formula.formulaName ?? slug}. ${formula.familyCount ?? 0} families, ${formula.styleCount ?? 0} styles, ${formula.licenseName ?? ''}.`
+  : undefined
 ---
 
-<DefaultLayout title="Fontist">
-  <FormulaPage client:only="vue" />
+<DefaultLayout
+  title={title}
+  description={description}
+  canonical={`https://www.fontist.org/v1/formulas/${slug}`}
+>
+  <FormulaPage client:only="vue" slug={slug!} />
 </DefaultLayout>
