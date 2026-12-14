@@ -1,0 +1,97 @@
+---
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+---
+
+<DefaultLayout
+  title="Privacy Policy — Fontist"
+  description="Privacy policy for the Fontist website (www.fontist.org), an open source project of Ribose."
+  canonical="https://www.fontist.org/privacy/"
+>
+  <article class="mx-auto max-w-[720px] px-6 pb-24 pt-[clamp(2.5rem,6vw,5rem)]">
+    <header class="mb-14">
+      <p class="mb-4 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-accent">Legal</p>
+      <h1 class="font-display text-[clamp(2.4rem,6vw,3.8rem)] font-[360] italic leading-[1.02] tracking-[-0.025em] text-ink">Privacy Policy</h1>
+      <p class="mt-5 max-w-[36em] font-display text-[clamp(1.1rem,1.8vw,1.3rem)] italic font-[380] leading-[1.5] text-ink-soft">
+        How www.fontist.org handles your data — and what we do not collect.
+      </p>
+      <div class="mt-10 h-[2px] w-10 bg-accent" aria-hidden="true"></div>
+    </header>
+
+    <div class="legal-content md-doc">
+      <h2>Overview</h2>
+      <p>
+        Fontist (<code>www.fontist.org</code>) is an open source project of
+        <a href="https://www.ribose.com" rel="noopener noreferrer">Ribose</a>.
+        This website is a static documentation and font-catalog site. We do not require accounts,
+        run advertising trackers, or sell personal information.
+      </p>
+
+      <h2>Information We Do Not Collect</h2>
+      <ul>
+        <li>No user accounts, logins, or profile data.</li>
+        <li>No tracking cookies or third-party behavioral analytics.</li>
+        <li>No collection of personal information through forms on this site.</li>
+      </ul>
+
+      <h2>Browser Local Storage</h2>
+      <p>
+        The site stores your light or dark theme preference in your browser’s
+        <code>localStorage</code> (under the key <code>fontist-theme</code>). This value never
+        leaves your device and is not transmitted to any server.
+      </p>
+
+      <h2>Third-Party Hosting and Assets</h2>
+      <p>
+        This site is hosted on GitHub Pages, and font specimen and Unicode coverage assets are
+        served via the jsDelivr CDN. When your browser requests pages or assets, those providers
+        may process standard connection metadata (such as IP address and user-agent) in accordance
+        with their respective privacy policies.
+      </p>
+
+      <h2>External Links</h2>
+      <p>
+        Pages on this site link to external resources such as GitHub repositories, RubyDoc, and
+        upstream font foundries. We are not responsible for the privacy practices of external sites.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this privacy policy can be directed to Ribose via
+        <a href="https://www.ribose.com" rel="noopener noreferrer">www.ribose.com</a> or by
+        opening an issue on
+        <a href="https://github.com/fontist/fontist.github.io" rel="noopener noreferrer">GitHub</a>.
+      </p>
+    </div>
+  </article>
+</DefaultLayout>
+
+<style>
+  @reference "../styles/main.css";
+
+  .legal-content :global(h2) {
+    @apply font-display italic font-[380];
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-top: 2.5em;
+    margin-bottom: 0.6em;
+    padding-top: 0;
+    border-top: none;
+    color: var(--color-ink);
+  }
+
+  .legal-content :global(p) {
+    margin-bottom: 1em;
+  }
+
+  .legal-content :global(ul) {
+    margin: 0 0 1.25em;
+    padding-left: 1.25em;
+  }
+
+  .legal-content :global(li) {
+    margin-bottom: 0.35em;
+  }
+
+  .legal-content :global(li::marker) {
+    color: var(--color-accent);
+  }
+</style>

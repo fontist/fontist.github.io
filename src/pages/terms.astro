@@ -1,0 +1,108 @@
+---
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+---
+
+<DefaultLayout
+  title="Terms of Use — Fontist"
+  description="Terms of use and licensing for the Fontist website (www.fontist.org), an open source project of Ribose."
+  canonical="https://www.fontist.org/terms/"
+>
+  <article class="mx-auto max-w-[720px] px-6 pb-24 pt-[clamp(2.5rem,6vw,5rem)]">
+    <header class="mb-14">
+      <p class="mb-4 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-accent">Legal</p>
+      <h1 class="font-display text-[clamp(2.4rem,6vw,3.8rem)] font-[360] italic leading-[1.02] tracking-[-0.025em] text-ink">Terms of Use</h1>
+      <p class="mt-5 max-w-[36em] font-display text-[clamp(1.1rem,1.8vw,1.3rem)] italic font-[380] leading-[1.5] text-ink-soft">
+        Terms governing the use of www.fontist.org and its documentation.
+      </p>
+      <div class="mt-10 h-[2px] w-10 bg-accent" aria-hidden="true"></div>
+    </header>
+
+    <div class="legal-content md-doc">
+      <h2>Acceptance of Terms</h2>
+      <p>
+        By accessing or using <code>www.fontist.org</code>, an open source project of
+        <a href="https://www.ribose.com" rel="noopener noreferrer">Ribose</a>, you agree to be
+        bound by these Terms of Use.
+      </p>
+
+      <h2>Content and Software Licenses</h2>
+      <ul>
+        <li>
+          <strong>Website content:</strong> Unless otherwise noted, documentation and editorial
+          content on this site are licensed under the
+          <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">
+            Creative Commons Attribution 4.0 International (CC BY 4.0)
+          </a>
+          license.
+        </li>
+        <li>
+          <strong>Source code:</strong> The Fontist CLI, website source, and formula definitions
+          are governed by the open source licenses in their respective
+          <a href="https://github.com/fontist" rel="noopener noreferrer">GitHub repositories</a>.
+        </li>
+        <li>
+          <strong>Third-party fonts:</strong> Fontist indexes and installs fonts distributed by
+          independent foundries and upstream projects. Each font is subject to its own license
+          terms, summarized in our <a href="/licenses/">License guide</a>. You are responsible
+          for reviewing and complying with the applicable license before using any font.
+        </li>
+      </ul>
+
+      <h2>Disclaimer of Warranties</h2>
+      <p>
+        This website and its associated tools are provided “as is” without warranty of any kind,
+        express or implied, including but not limited to warranties of merchantability, fitness
+        for a particular purpose, or non-infringement.
+      </p>
+
+      <h2>Limitation of Liability</h2>
+      <p>
+        In no event shall Ribose Ltd. or Fontist contributors be liable for any direct, indirect,
+        incidental, special, or consequential damages arising out of or in connection with your
+        use of this website or the fonts indexed herein.
+      </p>
+
+      <h2>Changes to These Terms</h2>
+      <p>
+        We may update these terms from time to time. Continued use of the site after changes are
+        posted constitutes acceptance of the updated terms.
+      </p>
+    </div>
+  </article>
+</DefaultLayout>
+
+<style>
+  @reference "../styles/main.css";
+
+  .legal-content :global(h2) {
+    @apply font-display italic font-[380];
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-top: 2.5em;
+    margin-bottom: 0.6em;
+    padding-top: 0;
+    border-top: none;
+    color: var(--color-ink);
+  }
+
+  .legal-content :global(p) {
+    margin-bottom: 1em;
+  }
+
+  .legal-content :global(ul) {
+    margin: 0 0 1.25em;
+    padding-left: 1.25em;
+  }
+
+  .legal-content :global(li) {
+    margin-bottom: 0.35em;
+  }
+
+  .legal-content :global(li::marker) {
+    color: var(--color-accent);
+  }
+
+  .legal-content :global(strong) {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+</style>

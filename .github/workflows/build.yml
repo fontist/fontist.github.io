@@ -128,6 +128,9 @@ jobs:
           ARCHIVE_META_PATH: ${{ steps.meta.outcome == 'success' && 'vendor/archive-private' || '' }}
         run: npm run build
 
+      - name: Conformance check
+        run: npm run check:conformance
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
