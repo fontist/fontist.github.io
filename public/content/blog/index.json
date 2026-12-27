@@ -1,5 +1,11 @@
 [
   {
+    "slug": "2026-07-05-ufo-pipeline",
+    "title": "UFO compilation pipeline in pure Ruby",
+    "date": "2026-07-05",
+    "description": "Fontisan offers a pure-Ruby alternative for building fonts from UFO sources — complementing existing Python and AFDKO toolchains with a simple, unified API."
+  },
+  {
     "slug": "2026-05-03-windows-fod-fonts",
     "title": "Installing Windows supplementary fonts with Features on Demand",
     "date": "2026-05-03",
@@ -12,22 +18,10 @@
     "description": "Formula v5 adds explicit schema versioning, multi-format resources, variable font metadata, and import provenance for Fontist formulas."
   },
   {
-    "slug": "2026-03-12-unified-design-and-logo",
-    "title": "Introducing Fontist's New Unified Design and Logo",
-    "date": "2026-03-12",
-    "description": "All Fontist project sites now share a beautiful, consistent design with a distinctive new logo and carefully crafted color palette."
-  },
-  {
     "slug": "2024-03-02-creating-formulas",
     "title": "Creating custom Fontist font formulas",
     "date": "2024-03-02",
     "description": "Easily create Fontist font formulas from font packages hosted online."
-  },
-  {
-    "slug": "2024-02-29-new-websites-thanks-to-jacob",
-    "title": "New Fontist sites contributed by Jacob!",
-    "date": "2024-02-29",
-    "description": "Expressing gratitude to Jacob Hummer for his outstanding contributions to Fontist's documentation and formula search sites."
   },
   {
     "slug": "2024-01-23-office-fonts",
@@ -39,7 +33,7 @@
     "slug": "2022-02-11-introducing-fontist",
     "title": "Introducing Fontist: the extensible font manager",
     "date": "2022-02-11",
-    "description": "Fontist is a simple, functional and extensible font installer that works cross-platform."
+    "description": "Fontist installs fonts on Windows, Linux and macOS from one command, without a graphical interface and without a person watching the prompt — a formula registry, a CLI and a Ruby API for automated systems."
   },
   {
     "slug": "2022-02-11-macos-fonts",

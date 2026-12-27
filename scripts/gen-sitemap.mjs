@@ -2,7 +2,7 @@
 // gen-sitemap — walks dist/ after astro build to produce dist/sitemap.xml.
 // MUST run AFTER astro build (the pages must exist in dist/).
 
-import { readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 
 const root = process.cwd()
@@ -11,6 +11,21 @@ const dist = resolve(root, 'dist')
 if (!existsSync(dist)) {
   console.warn('sitemap: dist/ does not exist; run astro build first')
   process.exit(0)
+}
+
+// Astro's static `redirects` emit a real dist/<route>/index.html containing a
+// meta-refresh stub. That file exists, so a naive walk would list the URL in
+// the sitemap — advertising a redirect as a page. Every canonical in the
+// sitemap must be a final URL, so stubs are skipped. Detected by content rather
+// than by re-reading astro.config.mjs, so a redirect added any other way is
+// caught too.
+const REDIRECT_MARKER = '<meta http-equiv="refresh"'
+function isRedirectStub(abs) {
+  try {
+    return readFileSync(abs, 'utf8').includes(REDIRECT_MARKER)
+  } catch {
+    return false
+  }
 }
 
 function* walkHtml(dir, base = '') {
@@ -22,6 +37,7 @@ function* walkHtml(dir, base = '') {
     if (ent.isDirectory()) {
       yield* walkHtml(abs, base ? `${base}/${ent.name}` : ent.name)
     } else if (ent.name === 'index.html') {
+      if (isRedirectStub(abs)) continue
       yield base ? `/${base}` : '/'
     }
   }
