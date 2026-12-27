@@ -55,4 +55,15 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // A published URL is forever. These two journal posts were notices about the
+  // website itself rather than about Fontist, so they were delisted from the
+  // index, the sitemap and the feed. Their sources are kept verbatim under
+  // archive/, and the URLs keep resolving instead of 404ing. The logo rationale
+  // the 2026 post carried lives on the About page, which is where both URLs now
+  // land. Add a redirect here whenever a post is delisted — never let a URL
+  // that was published die.
+  redirects: {
+    '/blog/2026-03-12-unified-design-and-logo': '/about',
+    '/blog/2024-02-29-new-websites-thanks-to-jacob': '/about',
+  },
 })
