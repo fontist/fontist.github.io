@@ -1,0 +1,807 @@
+---
+// /capabilities — the product capability overview: what Fontist, Fontisan,
+// the formula registry, and the engine tiers do, with proof points, a
+// neutral comparison against adjacent approaches, and quickstarts.
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import { loadAllFormulas } from '../lib/formulas/loader'
+import { bucketFormulas } from '../lib/licenses/classifier'
+
+let formulaCount = 0
+let openSourceCount = 0
+try {
+  const all = await loadAllFormulas()
+  formulaCount = all.length
+  openSourceCount = all.filter((f) => f.licenseCategory === 'open_source').length
+  await bucketFormulas(all)
+} catch {}
+
+const proof = [
+  { value: formulaCount > 0 ? formulaCount.toLocaleString() : '4,300+', label: 'installation formulas' },
+  { value: openSourceCount > 0 ? openSourceCount.toLocaleString() : '2,200+', label: 'openly licensed' },
+  { value: '7', label: 'named validation profiles' },
+  { value: '41', label: 'Fontspector universal checks' },
+  { value: '22', label: 'license reference entries' },
+  { value: '3', label: 'engine tiers: Ruby, native, FFI' },
+]
+
+const stack = [
+  {
+    num: '01',
+    name: 'Fontist',
+    role: 'Install, provision, and license fonts across Windows, Linux, and macOS.',
+    spec: 'CLI & Ruby API · manifests · private repos · formulas v5 · CSS',
+    href: 'https://www.fontist.org/fontist/',
+    cta: 'Documentation',
+  },
+  {
+    num: '02',
+    name: 'Fontisan',
+    role: 'Parse, validate, convert, subset, instance, and compile font files in every major format.',
+    spec: 'Ruby gem · Rust engine tiers · 7 validation profiles · UFO · color · variable',
+    href: 'https://www.fontist.org/fontisan/',
+    cta: 'Documentation',
+  },
+  {
+    num: '03',
+    name: 'Formulas',
+    role: 'A versioned registry of installation recipes, now on schema v5 with formats, variable axes, and import provenance.',
+    spec: '4,300+ formulas · Google, SIL, macOS, Windows FOD, manual',
+    href: '/v1/formulas',
+    cta: 'Browse the registry',
+  },
+  {
+    num: '04',
+    name: 'Languages & engines',
+    role: 'One Ruby gem and standalone executables today, with a Rust core and language faces in development.',
+    spec: 'Ruby · standalone binaries · npm @fontist/fontist · Rust core',
+    href: '/trust',
+    cta: 'How releases ship',
+  },
+]
+
+const groups = [
+  {
+    num: '01',
+    title: 'Discovery & installation',
+    blurb:
+      'Find a family by name or capability and install it non-interactively on any platform, from a manifest or a private repository.',
+    items: [
+      'Install by family, style, or whole formula on Windows, Linux, and macOS',
+      'Choose static or variable, request a format (ttf, otf, woff, woff2, ttc, otc), and extract collection members during install',
+      'Capability search with fontist find: --format, --variable, --axes, --category, --json',
+      'Manifests with fontist manifest install and fontist manifest locations; system font indexing with fontist index',
+      'Private formula repositories with fontist repo setup, update, list, and info',
+      'Ruby gem, standalone Linux and macOS executables, .deb and .rpm packages, and the fontist/setup-fontist@v2 GitHub Action',
+    ],
+  },
+  {
+    num: '02',
+    title: 'Licensing & provenance',
+    blurb:
+      'Every formula carries a license classification and source record; every declared resource carries a checksum.',
+    items: [
+      'Five license categories — open source, freely distributable, platform restricted, bundled software, unknown — applied across the registry',
+      'A 22-entry license reference documenting permissions, SPDX identifiers, and attribution questions',
+      'Required license agreements present terms at install and accept unattended runs with --accept-all-licenses',
+      'SHA-256 checksums and file sizes on every declared resource',
+      'Formula v5 typed import provenance: Google commit and API version, SIL version and release date, macOS framework asset, Windows capability name',
+      'Private repositories so licensed or internal fonts stay out of the public registry',
+    ],
+  },
+  {
+    num: '03',
+    title: 'Formats & conversion',
+    blurb:
+      'Fontisan reads, writes, and converts the formats found in desktop, web, document, and legacy publishing pipelines.',
+    items: [
+      'Reads TTF, OTF (CFF1), CFF2, WOFF, WOFF2, TTC, OTC, DFONT, SVG, UFO, TTX, and Type 1 PFB/PFA',
+      'Writes TTF, OTF, CFF2, WOFF, WOFF2, TTC/OTC, DFONT, SVG, Type 1 PFB, UFO, and TTX',
+      'WOFF 1.0 with zlib and WOFF2 with Brotli, including the glyf/loca and hmtx transforms',
+      'Collections: pack, unpack, table deduplication, and collection validation',
+      'Stitcher: multi-source assembly with glyph-signature deduplication and 65,535-glyph cap enforcement',
+      'AFDKO migration equivalents for makeotf, otf2ttf, ttx, mergeFonts, and checkOutlinesUFO',
+    ],
+  },
+  {
+    num: '04',
+    title: 'Variable & color fonts',
+    blurb:
+      'Work with variable design spaces and every major color-font table from one API and CLI.',
+    items: [
+      'Inspect axes and named instances; generate static instances by axis value or named instance',
+      'Compile variable fonts from UFO sources: fvar, gvar, HVAR, MVAR, avar, STAT, and CFF2 blend/vsindex',
+      'Color tables: COLR/CPAL (v0), SVG, sbix, and CBDT/CBLC — read, build, convert, and subset',
+      'The web subsetting profile preserves CBDT/CBLC bitmap data for color emoji',
+      'Subset full-color fonts to WOFF2 while retaining only the glyphs a page uses',
+    ],
+  },
+  {
+    num: '05',
+    title: 'Validation',
+    blurb:
+      'Profile-driven validation for font quality, installation safety, web readiness, and the Fontspector universal checks.',
+    items: [
+      'Seven named validation profiles: indexability, usability, production, web, spec_compliance, fontspector, and default',
+      'The fontspector profile runs the 41 Fontspector universal checks',
+      'Single-font validation with fontisan validate and collection validation with fontisan validate-collection',
+      'Validation, audit, scan, read, convert, subset, and instance run on any of three engine tiers with byte-identical results',
+      'Reference timings on macOS arm64: audit 30x, audit_dir 8.2x, scan 3.9x versus the pure Ruby tier',
+    ],
+  },
+  {
+    num: '06',
+    title: 'Subsetting & instancing',
+    blurb:
+      'Reduce fonts to the glyphs or axis positions a document, page, or device actually needs.',
+    items: [
+      'Subset by characters, Unicode ranges, glyph names, or a text file',
+      'Subsetting profiles: pdf, web, minimal, and full',
+      'Instance variable fonts by axis value or named instance into ttf, otf, woff, or woff2',
+      'The same operations are available through fontist convert (format, extract, instance, subset)',
+    ],
+  },
+  {
+    num: '07',
+    title: 'Authoring & compilation',
+    blurb:
+      'A pure-Ruby UFO toolchain and font builders for teams already working inside a Ruby stack.',
+    items: [
+      'UFO v2/v3 read and write model with typed Font, Glyph, Layer, Feature, Kerning, and Lib classes',
+      'TTF, OTF (CFF1), CFF2, and variable compilers with cubic-to-quadratic conversion and overlap handling',
+      'Eight glyph filters and feature writers for GDEF, kern, mark, mkmk, and curs',
+      'SVG path to UFO glyph conversion and signature-based glyph deduplication',
+      'TTX read and write for interoperability with FontTools workflows',
+    ],
+  },
+  {
+    num: '08',
+    title: 'Automation & distribution',
+    blurb:
+      'Built to run unattended in CI, containers, and language runtimes — with machine-readable output and verified releases.',
+    items: [
+      'CLI with text, YAML, and JSON output plus a Ruby library API',
+      'fontist css: a Google Fonts CSS2 URL for Google families, or local @font-face CSS built from installed fonts',
+      'Engine tiers selected with FONTISAN_ENGINE=auto|native|ffi|ruby; strict mode and per-call tier reporting',
+      'Rust core published on crates.io (fontisan); TypeScript package @fontist/fontist on npm',
+      'Releases from GitHub Actions with OIDC trusted publishing for RubyGems and crates.io',
+      'GitHub Action for runners: caching, manifests, and private formula repositories',
+    ],
+  },
+]
+
+const comparisonColumns = [
+  'Fontist + Fontisan',
+  'Manual downloads',
+  'OS package managers',
+  'Web font packagers',
+  'Separate CLI tools',
+]
+
+const comparisonRows: { label: string; cells: string[] }[] = [
+  {
+    label: 'Cross-platform install in CI',
+    cells: ['Same command everywhere', 'Scripted per OS', 'OS-specific only', 'Web assets only', 'Not an installer'],
+  },
+  {
+    label: 'License classification and acceptance',
+    cells: ['5 categories, reference, EULA flow', 'None', 'None', 'Per-package license files', 'None'],
+  },
+  {
+    label: 'Checksum and source provenance',
+    cells: ['SHA-256 per resource, v5 import source', 'Manual', 'Package signatures', 'Package hashes', 'None'],
+  },
+  {
+    label: 'Reproducible manifests',
+    cells: ['fonts.yml install + locations', 'None', 'Lockfiles for packages', 'package.json + lockfile', 'None'],
+  },
+  {
+    label: 'Private / licensed font distribution',
+    cells: ['Private formula repositories', 'Manual copy', 'No', 'Private registry possible', 'No'],
+  },
+  {
+    label: 'Conversion, subsetting, instancing',
+    cells: ['Fontisan: formats, subsets, instances', 'No', 'No', 'Subsetting only', 'Yes, per-tool'],
+  },
+  {
+    label: 'Font validation profiles',
+    cells: ['7 profiles, 41 Fontspector checks', 'No', 'No', 'No', 'Yes (Python toolchain)'],
+  },
+  {
+    label: 'Works without a Python toolchain',
+    cells: ['Ruby + precompiled Rust tiers', 'n/a', 'n/a', 'Node', 'Usually Python'],
+  },
+  {
+    label: 'Air-gapped / offline installs',
+    cells: ['Private repos + manifests', 'Yes', 'Yes with local mirrors', 'Self-hosted assets', 'Local files'],
+  },
+]
+---
+
+<DefaultLayout
+  title="Capabilities — Fontist"
+  description="Fontist and Fontisan capabilities: formula-based install, license classification, format conversion, variable and color fonts, validation, subsetting, instancing, and authoring."
+  canonical="https://www.fontist.org/capabilities"
+>
+  <div class="cap">
+    <header class="cap-hero">
+      <p class="cap-eyebrow">Capabilities</p>
+      <h1 class="cap-title">One font stack, from<br />download to <em>validated glyph.</em></h1>
+      <p class="cap-deck">
+        Fontist provisions fonts with checksums, licenses, and manifests. Fontisan reads, validates,
+        converts, subsets, instances, and compiles them. The formula registry connects the two, and
+        every operation ships with a command line, a library API, and machine-readable output.
+      </p>
+      <div class="cap-actions">
+        <a class="cap-btn cap-btn--ink" href="/use-cases">Find your use case →</a>
+        <a class="cap-btn" href="/trust">Trust &amp; provenance</a>
+        <a class="cap-btn" href="https://www.fontist.org/fontist/">Fontist docs</a>
+        <a class="cap-btn" href="https://www.fontist.org/fontisan/">Fontisan docs</a>
+      </div>
+    </header>
+
+    <section class="cap-section" aria-labelledby="cap-stack">
+      <div class="cap-head">
+        <h2 id="cap-stack" class="cap-head-title">The stack</h2>
+        <p class="cap-head-sub">Four parts, one pipeline</p>
+      </div>
+      <div class="cap-stack">
+        {stack.map((s) => (
+          <div class="cap-stack-card">
+            <div class="cap-stack-num">{s.num}</div>
+            <h3 class="cap-stack-name">{s.name}</h3>
+            <p class="cap-stack-role">{s.role}</p>
+            <p class="cap-stack-spec">{s.spec}</p>
+            <a class="cap-stack-link" href={s.href} rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{s.cta} →</a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="cap-section" aria-labelledby="cap-groups">
+      <div class="cap-head">
+        <h2 id="cap-groups" class="cap-head-title">What the stack does</h2>
+        <p class="cap-head-sub">Eight capability areas</p>
+      </div>
+      <div class="cap-groups">
+        {groups.map((g) => (
+          <article class="cap-group">
+            <div class="cap-group-meta">
+              <span class="cap-group-num">{g.num}</span>
+              <h3 class="cap-group-title">{g.title}</h3>
+              <p class="cap-group-blurb">{g.blurb}</p>
+            </div>
+            <ul class="cap-group-list">
+              {g.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cap-proof" aria-label="Platform numbers">
+      {proof.map((p) => (
+        <div class="cap-proof-item">
+          <span class="cap-proof-value">{p.value}</span>
+          <span class="cap-proof-label">{p.label}</span>
+        </div>
+      ))}
+    </section>
+
+    <section class="cap-section" aria-labelledby="cap-compare">
+      <div class="cap-head">
+        <h2 id="cap-compare" class="cap-head-title">How it compares</h2>
+        <p class="cap-head-sub">Against adjacent approaches, not a verdict on any one tool</p>
+      </div>
+      <div class="cap-table-wrap">
+        <table class="cap-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              {comparisonColumns.map((c) => <th scope="col">{c}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {comparisonRows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {row.cells.map((cell) => <td>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="cap-table-note">
+        Comparisons describe typical default workflows. A project can combine categories — for
+        example, a web font CDN with Fontist for document builds — and many teams will. For a
+        fuller account of integrity, licensing, and release practices, see
+        <a href="/trust">Trust &amp; provenance</a>.
+      </p>
+    </section>
+
+    <section class="cap-section cap-start" aria-labelledby="cap-start">
+      <div>
+        <p class="cap-eyebrow">Quickstart</p>
+        <h2 id="cap-start" class="cap-head-title">Try the whole pipeline</h2>
+        <p class="cap-start-note">
+          Install once, provision a family, convert it for the web, and validate the result.
+          All four commands read or write local files — no accounts, no dashboards.
+        </p>
+      </div>
+      <pre class="cap-code"><code>{`gem install fontist fontisan
+fontist install "Roboto"
+fontisan convert ~/.fontist/fonts/Roboto-Regular.ttf --to woff2 --output Roboto.woff2
+fontisan validate ~/.fontist/fonts/Roboto-Regular.ttf -t production`}</code></pre>
+    </section>
+
+    <section class="cap-links" aria-label="Related pages">
+      <a class="cap-link-card" href="/use-cases">
+        <span class="cap-link-kicker">Solutions</span>
+        <span class="cap-link-title">Use cases by audience</span>
+        <span class="cap-link-body">Developer, publishing, CI, licensing, and AI document workflows with quickstarts.</span>
+        <span class="cap-link-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="cap-link-card" href="/trust">
+        <span class="cap-link-kicker">Platform</span>
+        <span class="cap-link-title">Trust &amp; provenance</span>
+        <span class="cap-link-body">Checksums, import provenance, license classification, and release integrity.</span>
+        <span class="cap-link-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="cap-link-card" href="/guide">
+        <span class="cap-link-kicker">Guide</span>
+        <span class="cap-link-title">The Typography Guide</span>
+        <span class="cap-link-body">Concepts, authoring, static vs variable fonts, and private repositories.</span>
+        <span class="cap-link-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+  </div>
+</DefaultLayout>
+
+<style>
+  .cap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(20px, 4vw, 56px) 5rem;
+  }
+
+  .cap-hero {
+    max-width: 860px;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .cap-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin: 0 0 1rem;
+  }
+
+  .cap-title {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-style: italic;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    margin: 0 0 1.25rem;
+  }
+
+  .cap-title em {
+    color: var(--color-accent);
+  }
+
+  .cap-deck {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 380;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    max-width: 44em;
+    margin: 0;
+  }
+
+  .cap-actions {
+    display: flex;
+    gap: 1.4rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .cap-btn {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-rule-strong);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .cap-btn:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .cap-btn--ink {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .cap-section {
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .cap-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .cap-head-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .cap-head-sub {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-mute);
+    margin: 0;
+  }
+
+  .cap-stack {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--color-rule);
+    border: 1px solid var(--color-rule);
+  }
+
+  .cap-stack-card {
+    background: var(--color-paper);
+    padding: 1.4rem 1.3rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cap-stack-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+    margin-bottom: 0.9rem;
+  }
+
+  .cap-stack-name {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-size: 1.55rem;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    margin: 0 0 0.5rem;
+  }
+
+  .cap-stack-role {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    margin: 0 0 0.75rem;
+    flex: 1;
+  }
+
+  .cap-stack-spec {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    color: var(--color-mute);
+    margin: 0 0 1rem;
+    line-height: 1.5;
+  }
+
+  .cap-stack-link {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-rule-strong);
+    align-self: flex-start;
+    padding-bottom: 2px;
+  }
+
+  .cap-stack-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .cap-groups {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cap-group {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.9fr) 1.4fr;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .cap-group:last-child {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .cap-group-num {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  .cap-group-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .cap-group-blurb {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    margin: 0;
+  }
+
+  .cap-group-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .cap-group-list li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+  }
+
+  .cap-group-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+  }
+
+  .cap-proof {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--color-rule);
+    border: 1px solid var(--color-rule);
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .cap-proof-item {
+    background: var(--color-paper);
+    padding: 1.15rem 0.9rem;
+  }
+
+  .cap-proof-value {
+    display: block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    color: var(--color-accent);
+    letter-spacing: -0.01em;
+  }
+
+  .cap-proof-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--color-mute);
+    line-height: 1.4;
+    margin-top: 0.2rem;
+  }
+
+  .cap-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-rule);
+  }
+
+  .cap-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .cap-table th,
+  .cap-table td {
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+  }
+
+  .cap-table tr:last-child th,
+  .cap-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cap-table th:last-child,
+  .cap-table td:last-child {
+    border-right: none;
+  }
+
+  .cap-table thead th {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-mute);
+    background: var(--color-paper-deep);
+    font-weight: 600;
+  }
+
+  .cap-table tbody th {
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  .cap-table td {
+    color: var(--color-ink-soft);
+    line-height: 1.45;
+  }
+
+  .cap-table tbody tr td:first-of-type {
+    color: var(--color-ink);
+    font-weight: 500;
+    background: rgba(184, 71, 95, 0.05);
+  }
+
+  .cap-table-note {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--color-mute);
+    margin: 0.9rem 0 0;
+    max-width: 70ch;
+  }
+
+  .cap-start {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  .cap-start-note {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    margin: 0.75rem 0 0;
+  }
+
+  .cap-code {
+    background: var(--color-term-bg);
+    color: var(--color-term-ink);
+    padding: 1.2rem 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.75;
+    overflow-x: auto;
+    border-radius: 3px;
+    margin: 0;
+  }
+
+  .cap-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .cap-link-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: border-color 0.2s;
+  }
+
+  .cap-link-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .cap-link-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  .cap-link-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+  }
+
+  .cap-link-body {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+
+  .cap-link-arrow {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.7rem;
+    color: var(--color-mute);
+  }
+
+  @media (max-width: 960px) {
+    .cap-stack {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cap-proof {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .cap-links {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .cap-group,
+    .cap-start {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .cap-stack {
+      grid-template-columns: 1fr;
+    }
+    .cap-proof {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

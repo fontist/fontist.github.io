@@ -46,6 +46,8 @@ function* walkHtml(dir, base = '') {
 const today = new Date().toISOString().slice(0, 10)
 function priorityFor(route) {
   if (route === '/') return '1.0'
+  if (route === '/use-cases' || route.startsWith('/use-cases/')) return '0.9'
+  if (route === '/capabilities' || route === '/trust') return '0.9'
   if (route.startsWith('/families/') && !route.endsWith('/unicode')) return '0.9'
   if (route.startsWith('/fonts/') && !route.endsWith('/unicode')) return '0.8'
   if (route.startsWith('/v1/formulas/')) return '0.7'

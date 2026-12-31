@@ -1,0 +1,592 @@
+---
+// /trust — trust and provenance. States what Fontist records, verifies,
+// classifies, and publishes, and what it deliberately does not claim.
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+
+const pillars = [
+  {
+    num: '01',
+    title: 'Checksummed downloads',
+    body: 'Every declared formula resource carries a SHA-256 checksum and file size. Fontist verifies the bytes before extraction or installation.',
+  },
+  {
+    num: '02',
+    title: 'Typed import provenance',
+    body: 'Formula v5 records where an imported formula came from — Google commit and API version, SIL version, macOS catalog asset, or Windows capability.',
+  },
+  {
+    num: '03',
+    title: 'Classified licensing',
+    body: 'Each formula belongs to one of five license categories, backed by a 22-entry reference with permissions and SPDX identifiers.',
+  },
+  {
+    num: '04',
+    title: 'Verified releases',
+    body: 'Open-source code published from GitHub Actions with OIDC trusted publishing for RubyGems and crates.io, and OIDC tokens for npm.',
+  },
+]
+
+const categories = [
+  ['Open source', 'OFL, Apache, MIT, BSD, CC0, CC-BY, GPL with font exception, and more.'],
+  ['Freely distributable', 'Redistributable under specific terms, such as Microsoft Web Fonts.'],
+  ['Platform restricted', 'Tied to an OS, such as macOS or Windows system fonts.'],
+  ['Bundled software', 'Ships with a parent application, such as Microsoft Office fonts.'],
+  ['Unknown', 'License not specified in the formula; treat with care.'],
+]
+
+const releases = [
+  'Fontist is released under the BSD 2-Clause License; Fontisan under the BSD 3-Clause License.',
+  'RubyGems releases authenticate with OIDC trusted publishing (rubygems/configure-rubygems-credentials); no long-lived gem token is stored in the workflow.',
+  'The fontisan Rust crate publishes to crates.io through crates.io trusted publishing (OIDC).',
+  'The @fontist/fontist npm package publishes from GitHub Actions with an id-token: write OIDC permission.',
+  'Workflow files are analysed by CodeQL; the site build runs a link checker and a conformance check on every published site.',
+]
+---
+
+<DefaultLayout
+  title="Trust & provenance — Fontist"
+  description="How Fontist verifies font downloads, records import provenance, classifies licenses, and publishes releases."
+  canonical="https://www.fontist.org/trust"
+>
+  <div class="tr">
+    <header class="tr-hero">
+      <p class="tr-eyebrow">Trust &amp; provenance</p>
+      <h1 class="tr-title">Integrity you can check<br />at <em>every step.</em></h1>
+      <p class="tr-deck">
+        Fonts flow from third-party releases into builds and documents. Fontist records where each
+        file came from, verifies what it downloaded, and classifies how it may be used — so the
+        record travels with the font.
+      </p>
+      <div class="tr-actions">
+        <a class="tr-btn tr-btn--ink" href="/use-cases/licensing">Licensing &amp; compliance →</a>
+        <a class="tr-btn" href="/capabilities">Capabilities</a>
+        <a class="tr-btn" href="/licenses">License reference</a>
+      </div>
+    </header>
+
+    <section class="tr-pillars" aria-label="Trust pillars">
+      {pillars.map((p) => (
+        <div class="tr-pillar">
+          <span class="tr-pillar-num">{p.num}</span>
+          <h2 class="tr-pillar-title">{p.title}</h2>
+          <p class="tr-pillar-body">{p.body}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="tr-section" aria-labelledby="tr-integrity">
+      <div class="tr-section-head">
+        <h2 id="tr-integrity" class="tr-section-title">Formula integrity</h2>
+        <p class="tr-section-sub">Declared downloads, declared hashes</p>
+      </div>
+      <div class="tr-two">
+        <div class="tr-prose">
+          <p>
+            A Fontist formula declares its resources explicitly: download URLs, a SHA-256 checksum,
+            and the file size. Formula v5 adds the resource format (ttf, otf, woff, woff2, ttc, or
+            otc), variable axes, and per-style format lists. Fontist verifies checksums before
+            extraction or installation, so a changed mirror or truncated download fails instead of
+            silently installing the wrong bytes.
+          </p>
+          <p>
+            Imported formulas carry typed <code>import_source</code> provenance. That lets Fontist
+            tell where a formula came from and compare source metadata when checking whether an
+            imported formula has moved upstream. Formulas without <code>schema_version</code> are
+            treated as v4, so existing private repositories keep working.
+          </p>
+        </div>
+        <pre class="tr-code"><code>{`schema_version: 5
+resources:
+  ttf_static:
+    source: google
+    format: ttf
+    urls:
+    - https://fonts.gstatic.com/s/abel/v18/...ttf
+    sha256: d5d4faf1...cb12d73
+    file_size: 193595
+import_source:
+  type: google
+  commit_id: abc123def456
+  api_version: v1
+  family_id: abel`}</code></pre>
+      </div>
+    </section>
+
+    <section class="tr-section" aria-labelledby="tr-licensing">
+      <div class="tr-section-head">
+        <h2 id="tr-licensing" class="tr-section-title">Licensing</h2>
+        <p class="tr-section-sub">Five categories, one reference</p>
+      </div>
+      <div class="tr-two">
+        <div class="tr-prose">
+          <p>
+            Every formula is classified into one of five categories. The
+            <a href="/licenses">license reference</a> documents 22 license entries — permissions,
+            SPDX identifiers, and attribution questions — and the formula itself can carry a
+            required license agreement that <code>fontist install</code> presents before
+            installing.
+          </p>
+          <p>
+            For licensed or internal fonts, <code>fontist repo setup</code> registers a private
+            formula repository with its own source metadata, checksums, and license terms. Nothing
+            needs to be published to the public registry.
+          </p>
+        </div>
+        <dl class="tr-cats">
+          {categories.map(([name, desc]) => (
+            <div class="tr-cat">
+              <dt>{name}</dt>
+              <dd>{desc}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="tr-section" aria-labelledby="tr-repro">
+      <div class="tr-section-head">
+        <h2 id="tr-repro" class="tr-section-title">Reproducible installs</h2>
+        <p class="tr-section-sub">Declare once, provision identically</p>
+      </div>
+      <div class="tr-two">
+        <div class="tr-prose">
+          <p>
+            A manifest (<code>fonts.yml</code>) is the list of families and styles a project needs.
+            <code>fontist manifest install</code> provisions it without prompts when
+            <code>--accept-all-licenses</code> is passed, and
+            <code>fontist manifest locations</code> returns the resolved paths so renderers and
+            build steps consume the same files on every machine.
+          </p>
+          <p>
+            Pin a font's version with <code>fontist install --version</code>, choose install
+            locations explicitly (<code>--location fontist|user|system</code>), and keep the formula
+            repository under version control. The same manifest drives local development and CI.
+          </p>
+        </div>
+        <pre class="tr-code"><code>{`# fonts.yml
+"Source Serif 4":
+  - Regular
+  - Bold
+"Roboto":
+
+$ fontist manifest install fonts.yml --accept-all-licenses --hide-licenses
+$ fontist manifest locations fonts.yml
+$ fontist install "Roboto" --version <version>`}</code></pre>
+      </div>
+    </section>
+
+    <section class="tr-section" aria-labelledby="tr-releases">
+      <div class="tr-section-head">
+        <h2 id="tr-releases" class="tr-section-title">Release integrity</h2>
+        <p class="tr-section-sub">How the software itself ships</p>
+      </div>
+      <ul class="tr-list">
+        {releases.map((r) => <li>{r}</li>)}
+      </ul>
+    </section>
+
+    <section class="tr-section" aria-labelledby="tr-verify">
+      <div class="tr-section-head">
+        <h2 id="tr-verify" class="tr-section-title">Verify it yourself</h2>
+        <p class="tr-section-sub">Four commands, no dashboard required</p>
+      </div>
+      <pre class="tr-code tr-code--wide"><code>{`# Inspect a formula's declared resources and checksums
+fontist install "Roboto" --version <version>
+
+# Resolve installed paths for a manifest
+fontist manifest locations fonts.yml
+
+# Validate a font file before embedding it
+fontisan validate font.ttf -t production
+fontisan validate font.ttf -t fontspector
+
+# Read the font's own metadata, including licensing fields
+fontisan info font.ttf --format json`}</code></pre>
+    </section>
+
+    <section class="tr-section tr-limits" aria-labelledby="tr-limits-title">
+      <div class="tr-section-head">
+        <h2 id="tr-limits-title" class="tr-section-title">Limits we state plainly</h2>
+        <p class="tr-section-sub">What these guarantees do and do not cover</p>
+      </div>
+      <ul class="tr-list">
+        <li>
+          A checksum verifies that the downloaded bytes match the formula's declaration; it does
+          not prove intent from the upstream publisher. Formula review and upstream releases remain
+          part of the chain.
+        </li>
+        <li>
+          License categories and the license reference are guidance, not legal advice. Confirm
+          terms with the foundry or your counsel where obligations are unclear; report formula
+          license issues at
+          <a href="https://github.com/fontist/formulas/issues">fontist/formulas</a>.
+        </li>
+        <li>
+          Standalone Linux and macOS executables published on GitHub Releases are currently
+          unsigned. Their checksums are listed in <code>SHA256SUMS</code> alongside each release.
+        </li>
+        <li>
+          Formula v4 repositories and formulas that predate v5 keep working unchanged, which means
+          provenance metadata is present only where a formula declares it.
+        </li>
+      </ul>
+    </section>
+
+    <section class="tr-links" aria-label="Related pages">
+      <a class="tr-link-card" href="/use-cases/licensing">
+        <span class="tr-link-kicker">Use case</span>
+        <span class="tr-link-title">Licensing &amp; compliance</span>
+        <span class="tr-link-body">Private repositories, classification, and unattended acceptance for compliance workflows.</span>
+        <span class="tr-link-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="tr-link-card" href="/capabilities">
+        <span class="tr-link-kicker">Platform</span>
+        <span class="tr-link-title">Capabilities</span>
+        <span class="tr-link-body">Every install, conversion, validation, and compilation operation in the stack.</span>
+        <span class="tr-link-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="tr-link-card" href="/licenses">
+        <span class="tr-link-kicker">Reference</span>
+        <span class="tr-link-title">License reference</span>
+        <span class="tr-link-body">Permissions and SPDX identifiers for 22 license entries used across formulas.</span>
+        <span class="tr-link-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+  </div>
+</DefaultLayout>
+
+<style>
+  .tr {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(20px, 4vw, 56px) 5rem;
+  }
+
+  .tr-hero {
+    max-width: 820px;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .tr-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin: 0 0 1rem;
+  }
+
+  .tr-title {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-style: italic;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    margin: 0 0 1.25rem;
+  }
+
+  .tr-title em {
+    color: var(--color-accent);
+  }
+
+  .tr-deck {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 380;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    max-width: 44em;
+    margin: 0;
+  }
+
+  .tr-actions {
+    display: flex;
+    gap: 1.4rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .tr-btn {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-rule-strong);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tr-btn:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .tr-btn--ink {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .tr-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--color-rule);
+    border: 1px solid var(--color-rule);
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .tr-pillar {
+    background: var(--color-paper);
+    padding: 1.4rem 1.3rem 1.3rem;
+  }
+
+  .tr-pillar-num {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  .tr-pillar-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+    margin: 0.35rem 0 0.45rem;
+  }
+
+  .tr-pillar-body {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    margin: 0;
+  }
+
+  .tr-section {
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .tr-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .tr-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .tr-section-sub {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-mute);
+    margin: 0;
+  }
+
+  .tr-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  .tr-prose p {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-ink-soft);
+    margin: 0 0 1rem;
+  }
+
+  .tr-prose code,
+  .tr-list code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--color-paper-deep);
+    border: 1px solid var(--color-rule);
+    padding: 0.05em 0.35em;
+    border-radius: 2px;
+    color: var(--color-ink);
+  }
+
+  .tr-prose a,
+  .tr-list a {
+    color: var(--color-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .tr-prose a:hover,
+  .tr-list a:hover {
+    border-color: var(--color-accent);
+  }
+
+  .tr-code {
+    background: var(--color-term-bg);
+    color: var(--color-term-ink);
+    padding: 1.1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    border-radius: 3px;
+    margin: 0;
+  }
+
+  .tr-code--wide {
+    max-width: 100%;
+  }
+
+  .tr-cats {
+    margin: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .tr-cat {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .tr-cat dt {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    color: var(--color-ink);
+  }
+
+  .tr-cat dd {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+
+  .tr-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 860px;
+  }
+
+  .tr-list li {
+    position: relative;
+    padding: 0.65rem 0 0.65rem 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+  }
+
+  .tr-list li:first-child {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .tr-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+  }
+
+  .tr-limits .tr-list li {
+    color: var(--color-ink-soft);
+  }
+
+  .tr-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .tr-link-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: border-color 0.2s;
+  }
+
+  .tr-link-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .tr-link-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  .tr-link-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+  }
+
+  .tr-link-body {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+
+  .tr-link-arrow {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.7rem;
+    color: var(--color-mute);
+  }
+
+  @media (max-width: 900px) {
+    .tr-pillars {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .tr-links {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .tr-two {
+      grid-template-columns: 1fr;
+    }
+    .tr-cat {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .tr-pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

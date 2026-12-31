@@ -2,37 +2,19 @@
 // SiteFooter.astro — editorial specimen-book footer.
 // Self-contained: all styles are scoped Tailwind utilities.
 // No dependency on main.css .sf-* rules.
+import { FOOTER_COLUMNS } from '../lib/site-ia'
+
 const year = new Date().getFullYear()
 
-const COLUMNS: { title: string; links: { label: string; to: string; external?: boolean }[] }[] = [
-  {
-    title: 'Browse',
-    links: [
-      { label: 'Formulas', to: '/v1/formulas' },
-      { label: 'Families', to: '/families' },
-      { label: 'Unicode',  to: '/unicode' },
-      { label: 'Compare',  to: '/compare' },
-    ],
-  },
-  {
-    title: 'Reference',
-    links: [
-      { label: 'License guide',   to: '/licenses' },
-      { label: 'Practical guide', to: '/guide' },
-      { label: 'About Fontist',   to: '/about' },
-      { label: 'News',            to: '/blog' },
-    ],
-  },
-  {
-    title: 'Ecosystem',
-    links: [
-      { label: 'Fontist CLI',   to: 'https://www.fontist.org/fontist/',      external: true },
-      { label: 'Fontisan',      to: 'https://www.fontist.org/fontisan/',     external: true },
-      { label: 'Formulas repo', to: 'https://github.com/fontist/formulas',   external: true },
-      { label: 'Ruby docs',     to: 'https://www.rubydoc.info/gems/fontist', external: true },
-    ],
-  },
-]
+const COLUMNS: { title: string; links: { label: string; to: string; external?: boolean }[] }[] =
+  FOOTER_COLUMNS.map((column) => ({
+    title: column.title,
+    links: column.links.map((link) => ({
+      label: link.label,
+      to: link.href,
+      external: link.external,
+    })),
+  }))
 ---
 
 <footer class="sf-footer">
@@ -188,7 +170,7 @@ const COLUMNS: { title: string; links: { label: string; to: string; external?: b
 
   .sf-cols {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 2rem;
   }
 
