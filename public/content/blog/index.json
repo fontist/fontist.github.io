@@ -1,5 +1,11 @@
 [
   {
+    "slug": "2027-01-01-fontist-2027-year-in-review",
+    "title": "Fontist in 2027: the year in review and the programme",
+    "date": "2027-01-01",
+    "description": "The Fontist team wishes the community a happy New Year and reviews 2026: Formula v5, Windows Features on Demand, the pure-Ruby UFO compilation pipeline, and the Fontisan family with its Rust engine and language faces. The post also records the surfaces the current implementation does not serve, so the boundaries sit beside the claims."
+  },
+  {
     "slug": "2026-07-05-ufo-pipeline",
     "title": "UFO compilation pipeline in pure Ruby",
     "date": "2026-07-05",
