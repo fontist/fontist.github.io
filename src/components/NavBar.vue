@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import DocsDropdown from './DocsDropdown.vue'
+import NavDropdown from './NavDropdown.vue'
+import { NAV_MENUS, NAV_LINKS } from '../lib/site-ia'
 import { useFunStuff } from '../composables/useFunStuff'
 
 useFunStuff()
@@ -39,17 +41,6 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
-const navLinks = [
-  { href: '/blog', label: 'News' },
-  { href: '/v1/formulas', label: 'Formulas' },
-  { href: '/families', label: 'Families' },
-  { href: '/licenses', label: 'Licenses' },
-  { href: '/guide', label: 'Guide' },
-  { href: '/unicode', label: 'Unicode' },
-  { href: '/integrations/github-actions', label: 'Integrations' },
-  { href: '/about', label: 'About' },
-]
-
 function isActive(href: string): boolean {
   if (href === '/') return props.currentPath === '/'
   return props.currentPath === href || props.currentPath.startsWith(href + '/')
@@ -79,8 +70,17 @@ onBeforeUnmount(() => {
         role="navigation"
         aria-label="Main"
       >
+        <NavDropdown
+          v-for="menu in NAV_MENUS"
+          :key="menu.id"
+          :label="menu.label"
+          :groups="menu.groups"
+          :current-path="currentPath"
+          :menu-id="`nav-${menu.id}-menu`"
+        />
+
         <a
-          v-for="link in navLinks"
+          v-for="link in NAV_LINKS"
           :key="link.href"
           :href="link.href"
           class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-soft no-underline transition-colors duration-200 hover:text-accent"

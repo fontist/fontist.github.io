@@ -5,7 +5,7 @@ description: Use Fontist in your CI/CD pipelines with the official setup-fontist
 
 # GitHub Actions Integration
 
-Fontist provides an official GitHub Action for seamless CI/CD integration. The [`fontist/setup-fontist`](https://github.com/fontist/setup-fontist) action installs Fontist and makes fonts available in your workflow.
+Fontist provides an official GitHub Action for CI/CD integration. The [`fontist/setup-fontist`](https://github.com/fontist/setup-fontist) action installs Fontist and makes fonts available in your workflow, with caching, manifest support, and private formula repositories.
 
 ## Quick Start
 
@@ -13,7 +13,7 @@ Add this step to your workflow to install Fontist:
 
 ```yaml
 - name: Setup Fontist
-  uses: fontist/setup-fontist@v1
+  uses: fontist/setup-fontist@v2
 ```
 
 Then install the fonts you need:
@@ -25,7 +25,7 @@ Then install the fonts you need:
 
 ## Complete Example
 
-Here's a full workflow that generates a PDF with proper fonts:
+Here is a full workflow that provisions a manifest and generates a PDF:
 
 ```yaml
 name: Generate PDF
@@ -40,179 +40,124 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Setup Fontist
-        uses: fontist/setup-fontist@v1
+        uses: fontist/setup-fontist@v2
 
       - name: Install required fonts
         run: |
-          fontist install "Roboto"
-          fontist install "Source Sans Pro"
+          fontist manifest install fonts.yml --accept-all-licenses --hide-licenses
 
       - name: Generate document
         run: |
-          # Your PDF generation command here
-          # Fonts are now available to the system
           pandoc document.md -o document.pdf
 ```
 
-## Action Features
+## Requirements
 
-The `setup-fontist` action:
+The action installs Fontist with Ruby, so the runner needs **Ruby 3.2 or later**.
 
-- **Installs Fontist** on the runner (Ubuntu, macOS, Windows)
-- **Caches fonts** between runs for faster subsequent builds
-- **Works with all GitHub-hosted runners**
-- **Supports all Fontist commands** after setup
+| Runner | Default Ruby | Works out of the box? |
+|--------|--------------|-----------------------|
+| `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm` | 3.2+ | Yes |
+| `ubuntu-22.04`, `ubuntu-22.04-arm` | 3.0.2 | No — add `ruby/setup-ruby` first |
+| `macos-latest`, `macos-15`, `macos-26` | 3.2+ | Yes |
+| `windows-latest`, `windows-2022`, `windows-2025` | Varies | No — add `ruby/setup-ruby` first |
+| `windows-11-arm` | Not available | Not supported |
 
-## Supported Runners
-
-| Runner | Support |
-|--------|---------|
-| `ubuntu-latest` | Full support |
-| `macos-latest` | Full support |
-| `windows-latest` | Full support |
-| Self-hosted runners | Supported (Ruby required) |
-
-## Advanced Usage
-
-### Installing Multiple Fonts
-
-Install multiple fonts in a single step:
+For runners that need a newer Ruby, add [`ruby/setup-ruby`](https://github.com/ruby/setup-ruby) before this action:
 
 ```yaml
-- name: Install fonts
-  run: |
-    fontist install "Roboto"
-    fontist install "Open Sans"
-    fontist install "Source Sans Pro"
-    fontist install "Lato"
+- uses: ruby/setup-ruby@v1
+  with:
+    ruby-version: "3.2"
+- uses: fontist/setup-fontist@v2
 ```
 
-### Accepting Licenses
+## Action Inputs
 
-For fonts requiring license acceptance:
+| Input | Description | Default |
+|-------|-------------|---------|
+| `fontist-version` | Exact version (e.g. `3.0.63`) or semver range (e.g. `~3.0`). | `latest` |
+| `github-token` | Token used to fetch private formula repositories. | `${{ github.token }}` |
+| `formula-repos` | Multiline list of private formula repositories, one `NAME URL` per line. | empty |
+| `cache` | Whether to cache the tool and `~/.fontist` with `@actions/cache`. | `true` |
+| `cache-dependency-path` | Globs that derive the `~/.fontist` cache key. | `manifest.yml`, `manifest.yaml` |
+
+Outputs: `fontist-version` (the version installed) and `cache-hit` (whether `~/.fontist` was restored from cache).
+
+## Manifests and caching
+
+Declare your fonts in `fonts.yml` and let the action's default cache key pick it up:
+
+```yaml
+- uses: fontist/setup-fontist@v2
+
+- name: Install fonts from manifest
+  run: fontist manifest install fonts.yml --accept-all-licenses --hide-licenses
+
+- name: Locate fonts for the next step
+  run: fontist manifest locations fonts.yml
+```
+
+The action caches the Fontist installation in the runner tool cache and caches `~/.fontist` in the workflow cache. Both are keyed so a run with the same manifest restores fonts instead of downloading them again.
+
+## Private formula repositories
+
+Pass repositories through `formula-repos`; the action authenticates with `github-token` for each one:
+
+```yaml
+- uses: fontist/setup-fontist@v2
+  with:
+    formula-repos: |
+      acme https://github.com/acme/fontist-formulas.git
+      corp https://github.com/corp/fonts.git
+
+- run: fontist install "Acme Grotesk" --accept-all-licenses
+```
+
+See the [private formula repositories guide](/guide/private-repositories) for the YAML layout of a private repository.
+
+## Accepting licenses
+
+Fonts that carry a required license agreement ask for confirmation interactively. For unattended runs, accept them explicitly:
 
 ```yaml
 - name: Install fonts with license acceptance
   run: fontist install --accept-all-licenses "Calibri"
 ```
 
-### Using Fontist Formulas
+`--accept-all-licenses` records consent for the run; it does not change the terms. See the [license reference](/licenses) for permissions by category.
 
-Install fonts from specific formulas:
+## Installing a whole formula
+
+Use `--formula` to install every font declared by a formula rather than resolving one family name:
 
 ```yaml
 - name: Install from formula
-  run: fontist install --formula "google/roboto"
-```
-
-### Caching
-
-The action automatically caches Fontist installations. You can also manually cache:
-
-```yaml
-- name: Cache Fontist fonts
-  uses: actions/cache@v4
-  with:
-    path: ~/.fontist
-    key: fontist-${{ runner.os }}-${{ hashFiles('**/fontist-manifest.yml') }}
-```
-
-## Why Use This Action?
-
-| Benefit | Description |
-|---------|-------------|
-| **Reproducibility** | Same fonts across all CI runs |
-| **Speed** | Cached installations are near-instant |
-| **Simplicity** | One step to get Fontist ready |
-| **Reliability** | Official action maintained by the Fontist team |
-
-## Real-World Examples
-
-### Metanorma Document Generation
-
-```yaml
-name: Generate Metanorma Documents
-
-on: [push]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Fontist
-        uses: fontist/setup-fontist@v1
-
-      - name: Install required fonts
-        run: fontist install "Source Sans Pro" --accept-all-licenses
-
-      - name: Build documents
-        run: bundle exec metanorma document.adoc
-```
-
-### Asciidoctor PDF
-
-```yaml
-name: Build PDF with Asciidoctor
-
-on: [push]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-
-      - name: Setup Fontist
-        uses: fontist/setup-fontist@v1
-
-      - name: Install fonts
-        run: fontist install "Noto Serif"
-
-      - name: Build PDF
-        run: bundle exec asciidoctor-pdf document.adoc
+  run: fontist install --formula "Roboto"
 ```
 
 ## Troubleshooting
 
-### Font Not Found
+### Font not found
 
-If you get "Font not found" errors:
+1. Check available names: `fontist list "Font"`
+2. Refresh formulas: `fontist update`
+3. Install a whole formula: `fontist install --formula "Formula Name"`
 
-1. Check if the font is available: `fontist list "FontName"`
-2. Search for the font: `fontist list --all | grep -i "fontname"`
-3. Install from formula: `fontist install --formula "formula-name"`
+### Platform-specific fonts
 
-### License Acceptance
-
-Some fonts require license acceptance. Use `--accept-all-licenses`:
-
-```yaml
-- run: fontist install --accept-all-licenses "FontName"
-```
-
-### Platform-Specific Fonts
-
-Some fonts are platform-specific. Check availability:
+Platform-restricted fonts only resolve on their platform. Gate them on the runner OS:
 
 ```yaml
 - name: Install platform fonts
   run: |
     if [ "$RUNNER_OS" == "macOS" ]; then
-      fontist install "San Francisco"
+      fontist install "Helvetica"
     fi
 ```
 
 ## More Information
 
-- **Action Repository**: [github.com/fontist/setup-fontist](https://github.com/fontist/setup-fontist)
-- **Fontist Documentation**: [fontist.org/fontist](https://www.fontist.org/fontist/)
-- **Fontist Formulas**: [fontist.org/formulas](https://www.fontist.org/formulas/)
+- **Action repository**: [github.com/fontist/setup-fontist](https://github.com/fontist/setup-fontist)
+- **Fontist documentation**: [fontist.org/fontist](https://www.fontist.org/fontist/)
+- **Formulas index**: [fontist.org/v1/formulas](/v1/formulas)

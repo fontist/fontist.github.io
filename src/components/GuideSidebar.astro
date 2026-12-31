@@ -44,6 +44,39 @@ const useCases = (await getCollection('guide'))
       Guide overview
     </a>
 
+    <section class="guide-sidebar-group">
+      <h2 class="guide-sidebar-heading">Solutions</h2>
+      <ul class="guide-sidebar-list">
+        <li>
+          <a
+            href="/use-cases"
+            class:list={['guide-sidebar-link', { 'is-active': isActive('/use-cases') }]}
+            aria-current={isActive('/use-cases') ? 'page' : undefined}
+          >
+            Use cases by audience
+          </a>
+        </li>
+        <li>
+          <a
+            href="/capabilities"
+            class:list={['guide-sidebar-link', { 'is-active': isActive('/capabilities') }]}
+            aria-current={isActive('/capabilities') ? 'page' : undefined}
+          >
+            Capabilities
+          </a>
+        </li>
+        <li>
+          <a
+            href="/trust"
+            class:list={['guide-sidebar-link', { 'is-active': isActive('/trust') }]}
+            aria-current={isActive('/trust') ? 'page' : undefined}
+          >
+            Trust &amp; provenance
+          </a>
+        </li>
+      </ul>
+    </section>
+
     {
       groups.map((group) => (
         <section class="guide-sidebar-group">
