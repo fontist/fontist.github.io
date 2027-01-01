@@ -443,7 +443,7 @@ archive-private's CI pre-downloads the Unicode Character Database
 before building:
 
 ```bash
-bundle exec ucode fetch ucd 17.0.0
+bundle exec ucode fetch ucd 18.0.0
 ```
 
 This populates ucode's local cache so `ucode audit font` doesn't
