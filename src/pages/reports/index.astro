@@ -1,0 +1,73 @@
+---
+// /reports — reports and measurement resources: the annual State of the font
+// supply chain report, the reusable quarterly template, and the
+// privacy-respecting funnel analytics guidance.
+import DefaultLayout from '../../layouts/DefaultLayout.astro'
+---
+
+<DefaultLayout
+  title="Reports — Fontist"
+  description="Font supply chain reports, the reusable quarterly report template, and privacy-respecting funnel analytics guidance for fontist.org."
+  canonical="https://www.fontist.org/reports/"
+>
+  <article class="mx-auto max-w-[760px] px-6 pb-24 pt-[clamp(2.5rem,6vw,5rem)]">
+    <header class="mb-14">
+      <p class="mb-4 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-accent">Reports</p>
+      <h1 class="font-display text-[clamp(2.4rem,6vw,3.8rem)] font-[360] italic leading-[1.02] tracking-[-0.025em] text-ink">State of the font supply chain</h1>
+      <p class="mt-5 max-w-[36em] font-display text-[clamp(1.1rem,1.8vw,1.3rem)] italic font-[380] leading-[1.5] text-ink-soft">
+        Annual and quarterly reporting on the standards, SBOM rules, licensing, and
+        delivery shifts that shape how fonts reach documents, sites, and applications.
+      </p>
+      <div class="mt-10 h-[2px] w-10 bg-accent" aria-hidden="true"></div>
+    </header>
+
+    <div class="md-doc space-y-10">
+      <section>
+        <h2 class="font-display text-2xl italic font-[380] text-ink">Annual report · 2027</h2>
+        <p class="mt-3 text-ink-soft">
+          <a class="text-accent underline" href="/blog/2027-01-01-state-of-the-font-supply-chain/">State of the font supply chain 2027</a>
+          — Unicode 18.0.0, ISO/IEC 14496-22:2026 (Edition 5), CISA's 2026 SBOM
+          minimum elements, CycloneDX 1.7 and SPDX 3.0, OFL 1.1 and its November 2026
+          FAQ, 2025 Web Almanac delivery data, and Fontist's 4,375-formula registry
+          snapshot.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-2xl italic font-[380] text-ink">Quarterly report template</h2>
+        <p class="mt-3 text-ink-soft">
+          A reusable template for the quarterly follow-up:
+          <a class="text-accent underline" href="https://github.com/fontist/fontist.github.io/blob/main/reports/QUARTERLY-REPORT-TEMPLATE.md">reports/QUARTERLY-REPORT-TEMPLATE.md</a>.
+          It covers standards signals, SBOM changes, licensing, delivery, the registry
+          snapshot, funnel metrics, sources, and a verification checklist.
+        </p>
+        <p class="mt-3 text-ink-soft">
+          Snapshot the registry with
+          <code>node scripts/report-snapshot.mjs</code>; compute landing → docs/install
+          conversions from an aggregate event export with
+          <code>node scripts/funnel-report.mjs events.json</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-2xl italic font-[380] text-ink">Funnel measurement &amp; UTM guidance</h2>
+        <p class="mt-3 text-ink-soft">
+          <a class="text-accent underline" href="https://github.com/fontist/fontist.github.io/blob/main/reports/FUNNEL-ANALYTICS.md">reports/FUNNEL-ANALYTICS.md</a>
+          defines the landing → docs → install funnel, the UTM taxonomy for the
+          <a class="text-accent underline" href="/use-cases">audience use-case pages</a>,
+          the event schema, and the privacy rules.
+        </p>
+        <ul class="mt-4 list-disc pl-5 text-ink-soft space-y-2">
+          <li>No cookies, fingerprints, or personal data; only allowlisted UTM fields and sanitised paths.</li>
+          <li>Global Privacy Control, DoNotTrack, and webdriver sessions are not tracked.</li>
+          <li>No network request unless a first-party <code>PUBLIC_FUNNEL_ENDPOINT</code> is configured.</li>
+          <li>Internal links carry <code>data-funnel-*</code> attributes; UTMs appear only on cross-property docs/install links, never on external citations.</li>
+          <li>Rates are computed from aggregate event exports by <code>scripts/funnel-report.mjs</code> and reported with their denominators.</li>
+        </ul>
+        <p class="mt-3 text-ink-soft">
+          See the <a class="text-accent underline" href="/privacy/">privacy policy</a> for the site-wide commitments.
+        </p>
+      </section>
+    </div>
+  </article>
+</DefaultLayout>

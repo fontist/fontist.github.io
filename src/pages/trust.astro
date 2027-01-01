@@ -2,6 +2,10 @@
 // /trust — trust and provenance. States what Fontist records, verifies,
 // classifies, and publishes, and what it deliberately does not claim.
 import DefaultLayout from '../layouts/DefaultLayout.astro'
+import { funnelLink } from '../lib/funnel'
+
+const funnel = (href: string, placement: string, step?: 'docs' | 'install') =>
+  funnelLink(href, { medium: 'trust', campaign: 'trust', content: placement, step })
 
 const pillars = [
   {
@@ -59,8 +63,8 @@ const releases = [
       </p>
       <div class="tr-actions">
         <a class="tr-btn tr-btn--ink" href="/use-cases/licensing">Licensing &amp; compliance →</a>
-        <a class="tr-btn" href="/capabilities">Capabilities</a>
-        <a class="tr-btn" href="/licenses">License reference</a>
+        <a class="tr-btn" {...funnel('/capabilities', 'hero-capabilities', 'docs')}>Capabilities</a>
+        <a class="tr-btn" {...funnel('/licenses', 'hero-licenses', 'docs')}>License reference</a>
       </div>
     </header>
 
@@ -121,7 +125,7 @@ import_source:
         <div class="tr-prose">
           <p>
             Every formula is classified into one of five categories. The
-            <a href="/licenses">license reference</a> documents 22 license entries — permissions,
+            <a href="/licenses" {...funnel('/licenses', 'prose-license-reference', 'docs')}>license reference</a> documents 22 license entries — permissions,
             SPDX identifiers, and attribution questions — and the formula itself can carry a
             required license agreement that <code>fontist install</code> presents before
             installing.
@@ -239,13 +243,13 @@ fontisan info font.ttf --format json`}</code></pre>
         <span class="tr-link-body">Private repositories, classification, and unattended acceptance for compliance workflows.</span>
         <span class="tr-link-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="tr-link-card" href="/capabilities">
+      <a class="tr-link-card" {...funnel('/capabilities', 'link-capabilities', 'docs')}>
         <span class="tr-link-kicker">Platform</span>
         <span class="tr-link-title">Capabilities</span>
         <span class="tr-link-body">Every install, conversion, validation, and compilation operation in the stack.</span>
         <span class="tr-link-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="tr-link-card" href="/licenses">
+      <a class="tr-link-card" {...funnel('/licenses', 'link-licenses', 'docs')}>
         <span class="tr-link-kicker">Reference</span>
         <span class="tr-link-title">License reference</span>
         <span class="tr-link-body">Permissions and SPDX identifiers for 22 license entries used across formulas.</span>
