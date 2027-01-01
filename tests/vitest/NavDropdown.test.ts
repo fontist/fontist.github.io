@@ -55,6 +55,6 @@ describe('NavDropdown — grouped navigation structure', () => {
       props: { label: registry.label, groups: registry.groups, currentPath: '/' },
     })
     const hrefs = w.findAll('.nd-link').map((l) => l.attributes('href'))
-    expect(hrefs).toEqual(['/v1/formulas', '/families', '/licenses', '/unicode', '/compare'])
+    expect(hrefs).toEqual(['/v1/formulas', '/publishers', '/families', '/licenses', '/unicode', '/compare'])
   })
 })

@@ -171,32 +171,32 @@ Fontist stores fonts in a central directory:
 
 ## Using Fontist
 
-### Installing a Font
+Install Fontist first — see [Installing Fontist](/guide/installation) for the Ruby gem, standalone binaries, and platform prerequisites — then install fonts by name:
 
 ```bash
+# Install by font name (Fontist finds the right formula)
+fontist install "Open Sans"
+
 # Install by formula name
 fontist install "open_sans"
 
-# Install by font name (Fontist will find the right formula)
-fontist install "Open Sans"
-
-# Install specific styles
-fontist install "open_sans" --style "Bold"
+# Install every font declared by a formula
+fontist install --formula "open_sans"
 ```
+
+The full command reference — manifests, fontconfig, archives, and supported formats — lives in [Using Fontist](/guide/usage).
 
 ### Locating Installed Fonts
 
-After installation, find fonts using:
-
 ```bash
-# Show Fontist directory location
-fontist config
+# List available and installed fonts (optionally filtered)
+fontist list "Open Sans"
 
-# List all installed fonts
-fontist list
-
-# Find where a specific font is installed
+# Show paths of installed fonts
 fontist status "Open Sans"
+
+# Get installed paths as YAML from a manifest
+fontist manifest locations fonts.yml
 ```
 
 Default installation location:
@@ -205,17 +205,7 @@ Default installation location:
 ~/.fontist/fonts/
 ```
 
-### Checking Font Locations Programmatically
-
-In scripts, use:
-
-```bash
-# Get font path
-fontist font-path "Open Sans" "Regular"
-
-# Get all paths for a font family
-fontist font-path "Open Sans"
-```
+Set `FONTIST_PATH` to use a different Fontist directory.
 
 ---
 
@@ -224,10 +214,11 @@ fontist font-path "Open Sans"
 Use Fontist in CI/CD pipelines with the official GitHub Action:
 
 ```yaml
+- name: Setup Fontist
+  uses: fontist/setup-fontist@v2
+
 - name: Install fonts
-  uses: fontist/setup-fontist@v1
-  with:
-    fonts: Open Sans, Roboto
+  run: fontist install --accept-all-licenses "Open Sans"
 ```
 
 Or manually:
@@ -242,6 +233,8 @@ Or manually:
     fontist install "Roboto"
 ```
 
+See the [GitHub Actions integration](/integrations/github-actions) for inputs, caching, manifests, and private repositories.
+
 ### Common CI Use Cases
 
 1. **Document Generation**: Install fonts for PDF generation
@@ -253,28 +246,19 @@ Or manually:
 
 ## Formula Sources
 
+The registry draws from generated source collections and curated formulas — see [Publishers](/publishers) for the featured collections and foundries.
+
 ### Google Fonts
 
-Google Fonts formulas are automatically generated from the Google Fonts repository. They use the SIL Open Font License (OFL 1.1).
-
-- **Count**: 1600+ fonts
-- **License**: OFL 1.1
-- **Auto-updated**: Daily via CI
+Google Fonts formulas are generated from the Google Fonts repository. See [Google Fonts](/publishers/google-fonts).
 
 ### SIL International
 
-Fonts from SIL International, primarily for linguistic and scholarly use.
-
-- **License**: OFL 1.1
-- **Website**: https://scripts.sil.org/
+Fonts from SIL International, primarily for linguistic and scholarly use. See [SIL International](/publishers/sil-international) or https://scripts.sil.org/.
 
 ### Expert Curated
 
-Curated formulas from various sources:
-
-- **System fonts**: Extracted from OS distributions
-- **Foundry fonts**: Direct from type designers
-- **Web fonts**: Converted from web sources
+Curated formulas cover system fonts, direct-from-foundry releases, and additional open-source projects. See [Publishers](/publishers) for the featured foundries and projects.
 
 ---
 
@@ -284,23 +268,24 @@ Curated formulas from various sources:
 
 If `fontist install` can't find a font:
 
-1. Check the spelling (use `fontist search "name"`)
-2. The font may not have a formula yet
-3. Create a request on GitHub
+1. Refresh formulas with `fontist update`
+2. Check the spelling with `fontist list "name"`
+3. The font may not have a formula yet — [create one](/guide/create-formula)
 
 ### Installation Fails
 
 Common causes:
 
 1. **Network issues**: Check your internet connection
-2. **SHA256 mismatch**: Formula may be outdated
+2. **SHA256 mismatch**: Formula may be outdated — run `fontist update`
 3. **Permission denied**: Check write permissions for `~/.fontist/`
 
 ### Font Not Showing in Applications
 
 1. Run `fontist status` to verify installation
 2. Some apps require restart to detect new fonts
-3. Check if the app uses system fonts or Fontist fonts
+3. Run `fontist fontconfig update` so fontconfig-based applications find Fontist fonts
+4. Check if the app reads system font directories — install with `--location user` or `--location system`
 
 ---
 

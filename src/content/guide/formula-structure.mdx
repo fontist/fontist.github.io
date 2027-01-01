@@ -1,14 +1,27 @@
 ---
 title: Formula Structure
-description: Understanding the YAML structure of Fontist formulas
+description: Understanding the YAML structure of Fontist formulas — the schema v5 field reference and the schema v6 metadata extension
 ---
 
-A Fontist formula is a YAML file that describes how to download, extract, and install a font package. Understanding the structure helps you choose the right formula and troubleshoot issues.
+A Fontist formula is a YAML file that describes how to download, extract, and install a font
+package. The authoritative definition is a JSON Schema (draft 2020-12) maintained in
+[fontist/formulas](https://github.com/fontist/formulas/tree/v5/schema):
+
+| Schema | `schema_version` | Applies to | Published at |
+|--------|------------------|------------|--------------|
+| v4 (legacy) | absent | formulas that predate schema versioning | [`schema/formula-v4.schema.json`](https://github.com/fontist/formulas/blob/v5/schema/formula-v4.schema.json) |
+| v5 | `5` | the current corpus | [`/schema/formula-v5.schema.json`](/schema/formula-v5.schema.json) |
+| v6 | `6` | v5 plus optional per-style font metadata | [`/schema/formula-v6.schema.json`](/schema/formula-v6.schema.json) |
+
+The v5 and v6 schema files are published here at their canonical `$id` URLs, and the field
+reference below covers every property each schema defines. v6 is a backward-compatible
+extension of v5: every v4 and v5 formula stays valid.
 
 ## Basic Structure
 
 ```yaml
 ---
+schema_version: 5
 name: "Font Name"
 description: "Brief description of the font"
 homepage: "https://example.com/font"
@@ -33,22 +46,40 @@ fonts:
         copyright: "Copyright holder"
 ```
 
-## Key Fields
+The two required top-level properties are `schema_version` and `resources`.
 
-### Metadata Fields
+## Top-level fields
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `name` | Yes | Display name of the font package |
-| `description` | No | Brief description |
-| `homepage` | No | URL to font homepage |
-| `license_url` | No | URL to license information |
-| `copyright` | No | Copyright notice |
-| `license` | No | License identifier |
+| Field | Type | Description |
+|-------|------|-------------|
+| `schema_version` | `5` (const) | Schema version. Required. `5` for the v5 schema, `6` for v6. |
+| `name` | string | Formula name; derivable from the first family when absent. |
+| `description` | string | Free-text description of the font package. |
+| `homepage` | string | URL of the font's home page. |
+| `repository` | string | URL of the font's source repository. |
+| `copyright` | string | Copyright notice. |
+| `license` | string | Full license text. |
+| `license_url` | string | URL to the license text. |
+| `open_license` | string | Full license text for openly licensed fonts. |
+| `spdx_license` | string | SPDX identifier, including the RFN/no-RFN suffix. |
+| `restrictions` | array of string | Restrictions on this font version (e.g. `trial`, `no-commercial-use`); unrestricted formulas are preferred when available. |
+| `requires_license_agreement` | string | Text shown when the font requires the user's agreement. |
+| `command` | string | Provenance: the command that produced this formula. |
+| `font_version` | string | Version of the font package. |
+| `min_fontist` | string | Minimum fontist version the formula needs. |
+| `display_progress_bar` | boolean | Override progress-bar display for this formula. |
+| `platforms` | array of string | Platforms the formula installs on; absent means all. |
+| `categories` | object | Categorisation metadata (script, variable, use_case, style); values are arrays, booleans, or strings. |
+| `resources` | object | Remote data keyed by an arbitrary identifier. Required. See [Resources](#resources). |
+| `fonts` | array of font families | Font families and their styles. See [Fonts and styles](#fonts-and-styles). |
+| `font_collections` | array of collections | Fonts inside TTC/OTC collection files. See [Font collections](#font-collections). |
+| `extract` | object, or array of objects | Extraction instructions for archive resources. See [Extract options](#extract-options). |
+| `import_source` | object | Where the formula was generated from. See [Import source](#import-source). |
 
-### Resources Section
+## Resources
 
-The `resources` section defines where to download font files:
+`resources` maps an arbitrary resource name (usually the downloaded file name) to a resource
+object:
 
 ```yaml
 resources:
@@ -60,9 +91,21 @@ resources:
     file_size: 12345 # File size in bytes
 ```
 
-### Fonts Section
+| Field | Type | Description |
+|-------|------|-------------|
+| `urls` | array of string | Download URLs for the resource (at least one). |
+| `files` | array of string | Per-file URLs when the source serves files individually (Google fonts). |
+| `source` | string | Source identifier for the resource. |
+| `family` | string | Family the resource belongs to. |
+| `sha256` | string, array of string, or null | One hash, or one per mirror when the mirrors serve identical bytes. |
+| `file_size` | integer, string, or null | Size of the resource in bytes. |
+| `format` | string | Archive or font format the resource carries (`ttf`, `otf`, `woff2`, `ttc`, `otc`, `dfont`, or an archive format). |
+| `variable_axes` | array of string | Variation axes the resource's variable files carry. |
+| `capability_name` | string | Capability name for the resource. |
 
-The `fonts` section lists all font families and their styles:
+## Fonts and styles
+
+`fonts` lists the font families a formula ships, each with its styles:
 
 ```yaml
 fonts:
@@ -73,13 +116,57 @@ fonts:
         full_name: "Family Name Regular"
         post_script_name: "FamilyName-Regular"
         version: "1.0"
-        font: "filename.ttf"      # Actual font file name
-        copyright: "..."
+        font: "filename.ttf"      # File name inside the resource
 ```
 
-### Font Collections (TTC)
+### Family fields
 
-For TrueType Collection files containing multiple fonts:
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Family name. Required. |
+| `relationships` | object | Font relationships: families this font can stand in for, metric-compatible families, and the family it is a stylistic alternative of. |
+| `styles` | array of style | Styles shipped for this family. Required. |
+
+`relationships` has three fields: `substitutes_for` (array of string — families the font can
+stand in for), `compatible_with` (array of string — metric-compatible families), and
+`style_of` (string — the family this font is a stylistic alternative of). Fontist uses them
+for `fontist relationships` and for the substitution aliases written by
+`fontist fontconfig update`.
+
+### Style fields
+
+Each entry in `styles` requires `family_name`, `type`, and `font`:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `family_name` | string | Family name recorded for the style. Required. |
+| `type` | string | RIBBI subfamily (name ID 2), e.g. `Regular`, `Bold`, `Italic`. Required. |
+| `font` | string | File name inside the resource. Required. |
+| `formats` | array of string | Font formats the style is available in (e.g. `ttf`, `woff2`). |
+| `embedding` | array of string | OS/2 fsType embedding restrictions recorded from the font file: `restricted-license`, `preview-print`, `editable`, `no-subsetting`, `bitmap-only`. |
+| `full_name` | string or null | Full font name (name ID 4). |
+| `post_script_name` | string or null | PostScript name (name ID 6). |
+| `version` | string or null | Font version string. |
+| `copyright` | string or null | Copyright notice. |
+| `description` | string or null | Style description. |
+| `preferred_family_name` | string or null | Typographic family (name ID 16). |
+| `preferred_type` | string or null | Typographic subfamily (name ID 17). |
+| `weight` | integer (0–1000) | Declared numeric weight. |
+| `variable_font` | boolean | Whether the style is a variable font. |
+| `variable_axes` | array of string | Variation axis tags carried by a variable style. |
+| `source_font` | string or null | File name in the source release, when it differs from the installed name. |
+| `source_resource` | string or null | Resource identifier the style's file comes from. |
+
+Google formulas carry both static and variable sources with these fields — see
+[Static and Variable Fonts](/guide/static-and-variable-fonts).
+
+## Font collections
+
+For TrueType/OpenType Collection files containing multiple fonts, list the members under
+`font_collections`. Each collection has `filename` (required — collection file inside the
+resource), `source_filename` (file name in the source release, when it differs), and `fonts`
+(required). Each font in a collection has `name` (required) and `styles` (required), using the
+same style fields listed above.
 
 ```yaml
 font_collections:
@@ -97,9 +184,58 @@ font_collections:
             font: "FontTwo-Regular"
 ```
 
-## License Information
+## Extract options
 
-### Open License
+`extract` maps how an archive resource is unpacked. It can be a single object or a list of
+objects:
+
+```yaml
+extract:
+  format: cab        # For CAB files (Windows)
+  file: inner.zip    # Inner file to extract from the archive
+  options:
+    fonts_sub_dir: fonts   # Extractor options, e.g. zip's fonts_sub_dir
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `format` | string | Archive format (for example `zip`, `cab`, `exe`, `msi`, `gzip`, `tar`, `rpm`, `cpio`). |
+| `file` | string | Inner file to extract from the archive. |
+| `options` | object | Extractor options (e.g. zip's `fonts_sub_dir`). |
+
+See [Using Fontist](/guide/usage#archives-extraction-and-formats) for the archive formats
+Fontist extracts with Omnizip.
+
+## Categories
+
+Optional structured classification used by browse filters and detail badges. All fields are
+optional; values are arrays, booleans, or strings:
+
+```yaml
+categories:
+  style: sans-serif          # Primary style classification
+  script: [latin, cjk]       # Supported scripts (string or array)
+  variable: false            # Whether the font is a variable font
+  use_case: body             # Intended primary use case
+```
+
+| Field | Type | Allowed values |
+|-------|------|----------------|
+| `style` | string | `serif`, `sans-serif`, `monospace`, `display`, `script`, `handwriting`, `decorative` |
+| `script` | string or array | `latin`, `cjk`, `arabic`, `cyrillic`, `hebrew`, `devanagari`, `thai`, `other` |
+| `variable` | boolean | `true`, `false` |
+| `use_case` | string | `body`, `heading`, `code`, `ui`, `decorative`, `caption` |
+
+## Import source
+
+`import_source` records where the formula was generated from. Its `type` is one of `google`,
+`sil`, `macos`, or `windows`; the remaining known fields are `commit_id`, `api_version`,
+`last_modified`, and `family_id`, and additional string, integer, or boolean properties are
+allowed.
+
+## License fields
+
+### Open license
 
 For fonts with open source licenses:
 
@@ -110,7 +246,7 @@ open_license: |
   ...
 ```
 
-### Requires License Agreement
+### Requires license agreement
 
 For fonts that require accepting a EULA:
 
@@ -120,7 +256,7 @@ requires_license_agreement: |
   By using this software...
 ```
 
-## Platform-Specific Formulas
+## Platform-specific formulas
 
 Some formulas are platform-specific:
 
@@ -134,21 +270,84 @@ platforms:
   - windows
 ```
 
-## Extract Options
+## Schema v6 metadata
 
-For archives that need special extraction:
+`schema_version: 6` is a backward-compatible extension of v5. It adds optional,
+machine-readable metadata about the font file behind each style — under `fonts[].styles` and
+`font_collections[].fonts[].styles`. Omit a field when the font has no data for it. The full
+definition is in [`/schema/formula-v6.schema.json`](/schema/formula-v6.schema.json).
 
 ```yaml
-extract:
-  format: cab        # For CAB files (Windows)
-  format: zip        # For ZIP files
-  format: gzip       # For GZIP files
+schema_version: 6
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `fs_type` | integer (0–65535) | Raw OS/2 `fsType` embedding bitfield as stored in the font file. |
+| `unicode` | object | Per-style Unicode coverage extracted from the font `cmap`. |
+| `opentype_features` | array of string | OpenType layout feature tags (GSUB/GPOS) carried by the face, sorted and unique; each is four characters. |
+| `color_formats` | array of string | Color font capabilities: `colr_v0`, `colr_v1`, `cpal`, `svg`, `cbdt`, `sbix`. |
+| `axes` | array of variation axis | Variable font axes (`fvar`) with min/default/max and optional name. |
+| `named_instances` | array of named instance | Named instances from the `fvar` table with axis coordinates. |
+
+### `unicode`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `total_codepoints` | integer | Total codepoints covered. Required when `unicode` is present. |
+| `ranges` | array of string | Coalesced contiguous ranges in CSS `unicode-range` syntax with uppercase hex, sorted ascending (e.g. `U+0020-007E`). Required; at least one item. |
+| `blocks` | array of string | Unicode block names covered by the face (optional, unique). |
+| `scripts` | array of string | Unicode scripts covered by the face (optional, unique). |
+
+### `axes` (variation axis)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `tag` | string | Four-character axis tag (e.g. `wght`). Required. |
+| `name` | string | Axis display name. |
+| `min` | number | Minimum value. Required. |
+| `default` | number | Default value. Required. |
+| `max` | number | Maximum value. Required. |
+
+### `named_instances` (named instance)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Instance name, e.g. `Regular`. Required. |
+| `postscript_name` | string | PostScript name of the instance. |
+| `coordinates` | object | Map of four-character axis tags to numeric coordinates; at least one entry. Required. |
+
+```yaml
+fonts:
+  - name: Family
+    styles:
+      - family_name: Family
+        type: Regular
+        font: Family-Regular.ttf
+        unicode:
+          total_codepoints: 191
+          ranges: [U+0020-007E, U+00A0-00FF]
+          blocks: [Basic Latin, Latin-1 Supplement]
+          scripts: [Latin]
+        opentype_features: [kern, liga]
+        color_formats: [colr_v1, cpal]
+        axes:
+          - tag: wght
+            name: Weight
+            min: 100
+            default: 400
+            max: 900
+        named_instances:
+          - name: Regular
+            coordinates: { wght: 400 }
+        fs_type: 0
 ```
 
 ## Example: Complete Formula
 
 ```yaml
 ---
+schema_version: 5
 name: "Open Sans"
 description: "Open Sans is a humanist sans-serif typeface"
 homepage: "https://fonts.google.com/specimen/Open+Sans"
@@ -193,3 +392,6 @@ open_license: |
 - [What is a Formula?](/guide/what-is-formula)
 - [Choosing a Formula](/guide/choosing-formula)
 - [Create a Formula](/guide/create-formula)
+- [Using Fontist](/guide/usage)
+- [formula-v5.schema.json](/schema/formula-v5.schema.json) and
+  [formula-v6.schema.json](/schema/formula-v6.schema.json)

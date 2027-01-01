@@ -1,0 +1,314 @@
+---
+// /publishers — index of featured open source font publishers
+// (fontist/fontist.github.io#6). Counts are computed from the formula
+// registry at build time; the curated publisher list lives in
+// src/lib/publishers.ts.
+import DefaultLayout from '../../layouts/DefaultLayout.astro'
+import { PUBLISHERS, publisherMatches } from '../../lib/publishers'
+import { loadAllFormulas } from '../../lib/formulas/loader'
+
+let formulas: Awaited<ReturnType<typeof loadAllFormulas>> = []
+try {
+  formulas = await loadAllFormulas()
+} catch {}
+
+type Row = { publisher: (typeof PUBLISHERS)[number]; formulaCount: number; familyCount: number }
+
+const rows: Row[] = PUBLISHERS.map((publisher) => {
+  const matched = formulas.filter((f) => publisherMatches(publisher, f))
+  const families = new Set<string>()
+  for (const f of matched) for (const name of f.familyNames ?? []) families.add(name)
+  return { publisher, formulaCount: matched.length, familyCount: families.size }
+})
+
+const sources = rows.filter((r) => r.publisher.kind === 'source')
+const foundries = rows.filter((r) => r.publisher.kind === 'foundry').sort(
+  (a, b) => b.formulaCount - a.formulaCount || a.publisher.name.localeCompare(b.publisher.name),
+)
+
+const totalFormulas = formulas.length
+---
+
+<DefaultLayout
+  title="Font publishers — Fontist"
+  description="Featured open source font publishers behind the Fontist formula registry — Google Fonts, SIL International, Adobe, JetBrains, LXGW, and more."
+  canonical="https://www.fontist.org/publishers"
+>
+  <div class="pb">
+    <header class="pb-hero">
+      <p class="pb-eyebrow">Publishers</p>
+      <h1 class="pb-title">Open source font<br /><em>publishers.</em></h1>
+      <p class="pb-deck">
+        The collections, foundries, and projects behind the Fontist formula registry.
+        Each publisher page lists the formulas in the registry and their licenses.
+      </p>
+      <div class="pb-rule" aria-hidden="true"></div>
+    </header>
+
+    <section class="pb-section" aria-labelledby="pb-sources-title">
+      <header class="pb-section-head">
+        <h2 id="pb-sources-title" class="pb-section-title">Source collections</h2>
+        <p class="pb-section-sub">Generated from public font libraries</p>
+      </header>
+      <div class="pb-grid">
+        {sources.map(({ publisher: p, formulaCount, familyCount }) => (
+          <a class="pb-card" href={`/publishers/${p.slug}`}>
+            <span class="pb-card-kind">Source collection</span>
+            <h3 class="pb-card-name">{p.name}</h3>
+            <p class="pb-card-deck">{p.description}</p>
+            <span class="pb-card-foot">
+              <span class="pb-card-meta">
+                {formulaCount.toLocaleString()} formulas · {familyCount.toLocaleString()} families
+              </span>
+              <span class="pb-arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-section" aria-labelledby="pb-foundries-title">
+      <header class="pb-section-head">
+        <h2 id="pb-foundries-title" class="pb-section-title">Foundries &amp; projects</h2>
+        <p class="pb-section-sub">
+          {foundries.length} featured · {foundries.reduce((n, r) => n + r.formulaCount, 0).toLocaleString()} curated formulas
+        </p>
+      </header>
+      <div class="pb-grid pb-grid--dense">
+        {foundries.map(({ publisher: p, formulaCount, familyCount }) => (
+          <a class="pb-card pb-card--dense" href={`/publishers/${p.slug}`}>
+            <span class="pb-card-kind">Foundry / project</span>
+            <h3 class="pb-card-name">{p.name}</h3>
+            <p class="pb-card-deck">{p.description}</p>
+            <span class="pb-card-foot">
+              <span class="pb-card-meta">
+                {formulaCount} {formulaCount === 1 ? 'formula' : 'formulas'} · {familyCount}{' '}
+                {familyCount === 1 ? 'family' : 'families'}
+              </span>
+              <span class="pb-arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-foot">
+      <p>
+        {totalFormulas > 0 && (
+          <>
+            <span class="pb-foot-num">{totalFormulas.toLocaleString()}</span> formulas indexed in
+            total —{' '}
+          </>
+        )}
+        <a href="/v1/formulas">browse the full registry</a>, or see{' '}
+        <a href="/families">every font family</a> and the <a href="/licenses">license reference</a>.
+      </p>
+    </section>
+  </div>
+</DefaultLayout>
+
+<style>
+  @reference "../../styles/main.css";
+
+  .pb {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(20px, 4vw, 56px) 5rem;
+  }
+
+  .pb-hero {
+    max-width: 820px;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .pb-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin: 0 0 1rem;
+  }
+
+  .pb-title {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-style: italic;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    margin: 0 0 1.25rem;
+  }
+
+  .pb-title em {
+    color: var(--color-accent);
+  }
+
+  .pb-deck {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 380;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    max-width: 44em;
+    margin: 0;
+  }
+
+  .pb-rule {
+    width: 40px;
+    height: 2px;
+    background: var(--color-accent);
+    margin-top: 2rem;
+  }
+
+  .pb-section {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .pb-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .pb-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .pb-section-sub {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-mute);
+    margin: 0;
+  }
+
+  .pb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .pb-grid--dense {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .pb-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.4rem 1.4rem 1.1rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-top: 3px solid var(--color-accent);
+    border-radius: 3px;
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.2s ease;
+  }
+
+  .pb-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(28, 26, 24, 0.08);
+  }
+
+  .pb-card--dense {
+    padding: 1.15rem 1.15rem 0.9rem;
+  }
+
+  .pb-card-kind {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-mute);
+  }
+
+  .pb-card-name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0.1rem 0 0.2rem;
+    color: var(--color-ink);
+  }
+
+  .pb-card:hover .pb-card-name {
+    color: var(--color-accent);
+  }
+
+  .pb-card-deck {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    margin: 0 0 0.6rem;
+    flex: 1;
+  }
+
+  .pb-card-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.7rem;
+    margin-top: 0.4rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .pb-card-meta {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-mute);
+  }
+
+  .pb-arrow {
+    color: var(--color-mute);
+    transition: color 0.2s ease, transform 0.2s ease;
+    flex: none;
+  }
+
+  .pb-card:hover .pb-arrow {
+    color: var(--color-accent);
+    transform: translateX(3px);
+  }
+
+  .pb-foot {
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+  }
+
+  .pb-foot a {
+    color: var(--color-accent);
+  }
+
+  .pb-foot-num {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-accent);
+    font-size: 1.1em;
+  }
+</style>

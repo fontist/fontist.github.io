@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { loadAllFormulas } from '../lib/formulas/loader'
 import { useAlphabetPaginatedBrowse } from '../composables/useAlphabetPaginatedBrowse'
 import { getLicenseGroup, licenseIconPath, sourceIconPath, licenseIconForFormula, sourceIconForFormula } from '../lib/formulas/badges'
@@ -97,7 +97,33 @@ const browse = useAlphabetPaginatedBrowse<FamilyGroup>(familyGroups, {
   scrollSelector: '.formulas-browser',
 })
 
-watch([selectedLicense, selectedSource], () => browse.resetPage())
+// Deep links: /v1/formulas?license=ofl&source=google preselects the chips.
+// q and page are handled by useAlphabetPaginatedBrowse. Query params are
+// applied after mount so hydration matches the SSG markup exactly.
+const VALID_LICENSES = new Set(LICENSE_FILTERS.map(f => f.value))
+const VALID_SOURCES = new Set(SOURCE_FILTERS.map(f => f.value))
+onMounted(() => {
+  const params = new URLSearchParams(window.location.search)
+  const license = params.get('license')
+  if (license && VALID_LICENSES.has(license)) selectedLicense.value = license
+  const source = params.get('source')
+  if (source && VALID_SOURCES.has(source)) selectedSource.value = source
+})
+
+function syncFilterUrl() {
+  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (selectedSource.value !== 'all') url.searchParams.set('source', selectedSource.value)
+  else url.searchParams.delete('source')
+  if (selectedLicense.value !== 'all') url.searchParams.set('license', selectedLicense.value)
+  else url.searchParams.delete('license')
+  window.history.replaceState({}, '', url)
+}
+
+watch([selectedLicense, selectedSource], () => {
+  syncFilterUrl()
+  browse.resetPage()
+})
 
 try {
   allFormulas.value = await loadAllFormulas()
