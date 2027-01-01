@@ -119,10 +119,10 @@ Arrows Extended blocks and the Jurc, Pcun, and Seal scripts).
 
 ## Adding blog posts
 
-1. Create a new `.md` file in [`public/content/blog/`](public/content/blog/) with frontmatter (`title`, `description`, `authors`, optional `date`).
-2. Add an entry to [`public/content/blog/index.json`](public/content/blog/index.json) *(or have the loader scan the directory)*.
+1. Add the post to the three mirrored sources (checked by `scripts/__tests__/blog-consistency.test.mjs`): `src/content/blog/<date>-<slug>.mdx` (rendered by Astro), `blog/<date>-<slug>.md` (NewsML feed source), and `public/content/blog/<date>-<slug>.md` (index source).
+2. Frontmatter: `title`, `description`, `authors`, `date`, plus optional `updated` and `image`.
 
-Blog posts get `BlogPosting` JSON-LD structured data automatically via the `useHead()` call in `src/pages/BlogPostPage.vue`.
+Blog posts get `BlogPosting` + `BreadcrumbList` JSON-LD structured data from the shared helper in `src/lib/structured-data.ts`, wired in `src/pages/blog/[slug].astro`. The source-level tests in `src/lib/__tests__/structured-data.test.ts` cover every post; `scripts/__tests__/blog-jsonld.test.mjs` validates the rendered HTML after a build.
 
 ## Conventions shared across all sites
 
