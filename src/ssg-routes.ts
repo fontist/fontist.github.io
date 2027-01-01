@@ -89,7 +89,7 @@ export function buildIncludedRoutes(): string[] {
   }
 
   // Item 8 decision: /font/:slug/unicode/:block is lazy-rendered only.
-  // Full prerender of the 4,283 × 346 matrix (~1.48M HTML files) is not viable.
+  // Full prerender of the 4,283 × 353 matrix (~1.51M HTML files) is not viable.
 
   return [...routes]
 }

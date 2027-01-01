@@ -14,6 +14,7 @@ import {
   isCjkBlock,
   scriptFamilyLabel,
   canonicalCodepointHex,
+  scriptName,
 } from '../constants.ts'
 
 describe('blockDisplayName', () => {
@@ -259,5 +260,14 @@ describe('planeForCodepoint', () => {
   it('assigns SIP codepoints correctly', () => {
     assert.equal(planeForCodepoint(0x20000), 'sip')
     assert.equal(planeForCodepoint(0x2FFFF), 'sip')
+  })
+})
+
+describe('scriptName — Unicode 18 scripts', () => {
+  it('maps Jurc, Pcun, and Seal to readable names', () => {
+    assert.equal(scriptName('Jurc'), 'Jurchen')
+    assert.equal(scriptName('Pcun'), 'Proto-Cuneiform')
+    assert.equal(scriptName('Seal'), 'Seal')
+    assert.equal(scriptName('Unknown'), 'Unknown')
   })
 })

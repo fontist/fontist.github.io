@@ -46,16 +46,16 @@ test('unicode-version.json: shape matches generator contract', () => {
   assert.ok(m.charCount > 100_000, 'charCount is plausible for modern Unicode')
 })
 
-test('unicode-version.json: currently targets Unicode 17.0.0', () => {
+test('unicode-version.json: currently targets Unicode 18.0.0', () => {
   const m = readJson<VersionManifest>(resolve(pub, 'unicode-version.json'))
-  assert.equal(m.version, '17.0.0')
-  assert.equal(m.blockCount, 346)
-  assert.equal(m.charCount, 159866)
+  assert.equal(m.version, '18.0.0')
+  assert.equal(m.blockCount, 353)
+  assert.equal(m.charCount, 172873)
 })
 
 test('unicode-blocks.json: every entry has start<end and a name', () => {
   const blocks = readJson<BlockEntry[]>(resolve(pub, 'unicode-blocks.json'))
-  assert.equal(blocks.length, 346)
+  assert.equal(blocks.length, 353)
   for (const b of blocks) {
     assert.ok(b.start < b.end, `${b.name}: start ${b.start} < end ${b.end}`)
     assert.ok(b.name.length > 0)
@@ -200,4 +200,70 @@ test('property indexes: every script-code file exists and matches runtime fetch 
     const path = resolve(scriptsDir, `${code}.json`)
     assert.ok(existsSync(path), `${code}.json exists (matches PropertyDetailPage fetch path)`)
   }
+})
+
+test('Unicode 18: new blocks are present in unicode-blocks.json and block files', () => {
+  const blocks = readJson<BlockEntry[]>(resolve(pub, 'unicode-blocks.json'))
+  const added: Array<[string, number, number]> = [
+    ['Bengali Supplement', 0x11df0, 0x11dff],
+    ['Archaic Cuneiform Numerals', 0x12550, 0x1268f],
+    ['Jurchen', 0x18e00, 0x1919f],
+    ['Jurchen Radicals', 0x191a0, 0x191df],
+    ['Musical Symbols Supplement', 0x1d250, 0x1d28f],
+    ['Miscellaneous Symbols and Arrows Extended', 0x1db00, 0x1dbff],
+    ['Seal', 0x3d000, 0x3fc3f],
+  ]
+  for (const [name, start, end] of added) {
+    const block = blocks.find((b) => b.name === name)
+    assert.ok(block, `${name} block is listed`)
+    assert.equal(block.start, start, `${name} start`)
+    assert.equal(block.end, end, `${name} end`)
+    assert.equal(block.unicode_version, '18.0.0', `${name} introduced in 18.0.0`)
+    const bf = readJson<BlockFile>(resolve(pub, 'unicode/blocks', `${blockSlug(name)}.json`))
+    assert.equal(bf.name, name)
+    assert.ok(bf.chars.length > 0, `${name} has assigned characters`)
+  }
+})
+
+test('Unicode 18: new scripts are indexed in by-script.json with detail files', () => {
+  const byScript = readJson<Record<string, number>>(resolve(pub, 'unicode/indexes/by-script.json'))
+  const added: Array<[string, number]> = [
+    ['Jurc', 965],
+    ['Pcun', 164],
+    ['Seal', 11328],
+  ]
+  for (const [code, count] of added) {
+    assert.equal(byScript[code], count, `${code} count`)
+    const path = resolve(pub, 'unicode/indexes/scripts', `${code}.json`)
+    assert.ok(existsSync(path), `${code}.json exists`)
+    const detail = readJson<{ property: string; count: number; characters: Array<{ cp: number; n: string; b: string }> }>(path)
+    assert.equal(detail.count, count, `${code} detail count`)
+    assert.equal(detail.characters.length, count, `${code} detail chars`)
+  }
+})
+
+test('Unicode 18: representative new characters carry expected properties', () => {
+  const bengali = readJson<BlockFile>(resolve(pub, 'unicode/blocks/bengali-supplement.json'))
+  const anusvara = bengali.chars.find((c) => c.cp === 0x11df0)
+  assert.ok(anusvara)
+  assert.equal(anusvara.n, 'BENGALI SIGN COMBINING ANUSVARA ABOVE')
+  assert.equal(anusvara.c, 'Mn')
+  assert.equal(anusvara.s, 'Beng')
+
+  const symbols = readJson<BlockFile>(resolve(pub, 'unicode/blocks/miscellaneous-symbols-and-arrows-extended.json'))
+  const leibniz = symbols.chars.find((c) => c.cp === 0x1db00)
+  assert.ok(leibniz)
+  assert.equal(leibniz.n, 'LEIBNIZIAN EQUALS SIGN')
+  assert.equal(leibniz.c, 'Sm')
+  assert.equal(leibniz.s, 'Zyyy')
+
+  const seal = readJson<BlockFile>(resolve(pub, 'unicode/blocks/seal.json'))
+  const firstSeal = seal.chars.find((c) => c.cp === 0x3d000)
+  assert.ok(firstSeal, 'Seal block starts at U+3D000')
+  assert.equal(firstSeal.c, 'Lo')
+  assert.equal(firstSeal.s, 'Seal')
+
+  const radicals = readJson<BlockFile>(resolve(pub, 'unicode/blocks/jurchen-radicals.json'))
+  assert.equal(radicals.chars[0].cp, 0x191a0)
+  assert.equal(radicals.chars[0].n, 'JURCHEN RADICAL-01')
 })

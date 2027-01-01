@@ -24,7 +24,7 @@ const totalCodepoints = computed(() => allBlocks.value.reduce((sum, b) => sum + 
       <h1 class="uc-title">Unicode <em>Browser</em></h1>
       <p class="uc-lede">
         The complete Unicode standard. {{ totalCodepoints.toLocaleString() }} codepoints
-        across {{ totalBlocks }} blocks in 7 planes — every assigned character in Unicode 17.0.0.
+        across {{ totalBlocks }} blocks in 7 planes — every assigned character in Unicode 18.0.0.
       </p>
     </header>
 
@@ -40,7 +40,7 @@ const totalCodepoints = computed(() => allBlocks.value.reduce((sum, b) => sum + 
       </div>
       <div class="uc-stat-divider"></div>
       <div class="uc-stat">
-        <span class="uc-stat-num">17.0.0</span>
+        <span class="uc-stat-num">18.0.0</span>
         <span class="uc-stat-label">Unicode version</span>
       </div>
       <div class="uc-stat-divider"></div>

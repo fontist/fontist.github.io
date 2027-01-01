@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // BlockCoverageHeatmap — the "cartographer's atlas" view of a font's
-// Unicode coverage. 346 Unicode blocks rendered as pastel tiles arranged
+// Unicode coverage. 353 Unicode blocks rendered as pastel tiles arranged
 // by plane (BMP / SMP / SIP / TIP / SSP / PUA). Tile color = coverage %.
 // Hover → block name + covered/total. Click → per-block detail page.
 //

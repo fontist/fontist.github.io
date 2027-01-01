@@ -3,7 +3,7 @@
 // public/unicode-blocks.json from the UCD XML upstream.
 //
 // Usage:
-//   node scripts/gen-unicode-data.mjs                     # Unicode 17.0.0
+//   node scripts/gen-unicode-data.mjs                     # Unicode 18.0.0
 //   node scripts/gen-unicode-data.mjs --unicode-version=16.0.0
 //   node scripts/gen-unicode-data.mjs --force              # re-download
 //
@@ -28,7 +28,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = resolve(root, 'public')
 const vendor = resolve(root, 'vendor/ucd')
 
-const DEFAULT_VERSION = '17.0.0'
+const DEFAULT_VERSION = '18.0.0'
 
 function parseArgs(argv) {
   const opts = { version: DEFAULT_VERSION, force: false, clean: true }

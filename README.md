@@ -94,6 +94,29 @@ Every site deploys **automatically** when changes are pushed/merged to its defau
 
 Each site builds to static HTML and deploys via `actions/upload-pages-artifact` + `actions/deploy-pages`.
 
+## Unicode data
+
+The Unicode browser reads the generated dataset under `public/unicode/`
+(`unicode-blocks.json`, `unicode-blocks/[block].json`, `indexes/`, and
+`unicode-version.json`). The dataset currently targets **Unicode 18.0.0**
+(released 2026-09-16; 353 blocks, 172,873 assigned records including the 65 Cc
+control records in the UCD flat XML, 177 scripts).
+It is generated from the upstream UCD XML at
+`https://www.unicode.org/Public/18.0.0/ucdxml/ucd.all.flat.zip`:
+
+```bash
+npm run gen-unicode                                  # default version (18.0.0)
+node scripts/gen-unicode-data.mjs --unicode-version=18.0.0   # explicit version
+```
+
+The generator caches the archive under `vendor/ucd/` (gitignored), writes the
+per-block files and property indexes, and records the version and counts in
+`public/unicode-version.json`. `scripts/__tests__/unicode-data.test.ts`
+checks the manifest, block/script coverage, and the Unicode 18 additions
+(including the Seal, Jurchen, Jurchen Radicals, Archaic Cuneiform Numerals,
+Bengali Supplement, Musical Symbols Supplement, and Miscellaneous Symbols and
+Arrows Extended blocks and the Jurc, Pcun, and Seal scripts).
+
 ## Adding blog posts
 
 1. Create a new `.md` file in [`public/content/blog/`](public/content/blog/) with frontmatter (`title`, `description`, `authors`, optional `date`).

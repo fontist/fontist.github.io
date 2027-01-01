@@ -429,6 +429,8 @@ const SCRIPT_NAMES: Record<string, string> = {
   Tnsa: 'Tangsa', Tutg: 'Tulu Tigalari', Vith: 'Vithkuqi',
   Wara: 'Warang Citi', Wcho: 'Wancho', Xpeo: 'Old Persian',
   Xsux: 'Cuneiform', Yezi: 'Yezidi', Zanb: 'Zanabazar Square',
+  // Unicode 18.0 scripts
+  Jurc: 'Jurchen', Pcun: 'Proto-Cuneiform', Seal: 'Seal',
 }
 
 export function scriptName(code: string): string {
