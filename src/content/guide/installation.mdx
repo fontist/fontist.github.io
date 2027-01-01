@@ -1,0 +1,204 @@
+---
+title: Installing Fontist
+description: Set up Fontist on Linux, macOS, and Windows — as a Ruby gem, a standalone executable, a .deb/.rpm package, or in GitHub Actions.
+---
+
+Fontist is distributed as a RubyGem and as standalone binaries for Linux and macOS. Both
+install the same `fontist` command and use the same font directory (`~/.fontist`), so you can
+move between them without reinstalling fonts.
+
+## Requirements
+
+- **Ruby 3.0 or later** — the `fontist` gem requires Ruby `>= 3.0.0`. Check with
+  `ruby --version`.
+- **Git** — Fontist uses Git to fetch the formula repository and private formula repositories
+  (`fontist update`, `fontist repo`). Standalone executables need Git 2.43 or newer.
+- Network access to download formulas and font files.
+
+## Install with RubyGems
+
+```sh
+gem install fontist
+```
+
+Verify the installation and fetch the formula registry:
+
+```sh
+fontist version
+fontist update
+```
+
+`fontist update` downloads the formulas repository on first use and pulls the latest
+formulas afterwards.
+
+To pin Fontist in an application, add it to your `Gemfile` and run `bundle install`:
+
+```ruby
+gem "fontist"
+```
+
+## Install without Ruby
+
+Each [GitHub release](https://github.com/fontist/fontist/releases) publishes self-contained
+`fontist` executables for Linux and macOS — `fontist-<version>-linux-x86_64`,
+`fontist-<version>-linux-arm64`, `fontist-<version>-macos-arm64`, and
+`fontist-<version>-macos-x86_64`. They need no Ruby installation:
+
+```sh
+curl -LO https://github.com/fontist/fontist/releases/download/v<version>/fontist-<version>-linux-x86_64
+curl -LO https://github.com/fontist/fontist/releases/download/v<version>/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS   # on macOS: shasum -a 256 -c --ignore-missing SHA256SUMS
+chmod +x fontist-<version>-linux-x86_64
+./fontist-<version>-linux-x86_64 version
+```
+
+The executables are unsigned. On macOS, clear the quarantine flag before the first run:
+
+```sh
+xattr -d com.apple.quarantine ./fontist-<version>-macos-arm64
+```
+
+Debian/Ubuntu `.deb` packages and Fedora/RHEL `.rpm` packages are published on the same
+release page. They install the executable to `/usr/lib/fontist/fontist` and link it from
+`/usr/local/bin/fontist`; Git 2.43 or newer is required.
+
+## Platform notes
+
+### Linux
+
+Install Ruby, Ruby development headers, a compiler, and Git:
+
+```sh
+# Debian / Ubuntu
+sudo apt-get install build-essential ruby-dev git
+
+# Fedora / RHEL
+sudo dnf install gcc gcc-c++ make ruby-devel git
+```
+
+Some distributions also ship Ruby as `ruby` plus a separate `ruby-dev` / `ruby-devel`
+package — install both.
+
+### macOS
+
+Install the Xcode Command Line Tools first; they provide the compiler, headers, and Git:
+
+```sh
+xcode-select --install
+```
+
+If `gem install fontist` fails with permission errors against the system Ruby, install gems
+into your user directory (`gem install fontist --user-install`) or use a Ruby version
+manager such as `rbenv` or `asdf`.
+
+### Windows
+
+Use [RubyInstaller](https://rubyinstaller.org/downloads/) with the DevKit — choose the
+**Ruby+Devkit** installer, not the plain Ruby build.
+
+1. Run the installer and check **Add Ruby executables to your PATH**.
+2. Open a new command prompt and run `ridk install`. Select option **3** (MSYS2 and MINGW
+   development toolchain).
+3. Install [Git for Windows](https://git-scm.com/download/win) for `fontist update` and
+   `fontist repo`.
+4. Verify:
+
+   ```powershell
+   ruby --version
+   gem install fontist
+   fontist version
+   ```
+
+## GitHub Actions
+
+The official [`fontist/setup-fontist`](https://github.com/fontist/setup-fontist) action
+installs Fontist and adds it to the runner, with caching and private formula repository
+support:
+
+```yaml
+- name: Setup Fontist
+  uses: fontist/setup-fontist@v2
+
+- name: Install fonts
+  run: fontist install "Roboto"
+```
+
+See the [GitHub Actions integration](/integrations/github-actions) for the full input
+reference, caching, and manifest workflow.
+
+## Where Fontist stores files
+
+Fontist keeps its state in `~/.fontist`:
+
+- `~/.fontist/fonts/` — installed font files (the default install location).
+- `~/.fontist/versions/v5/` — the cloned formulas repository and its indexes.
+
+Set `FONTIST_PATH` to move the whole directory, for example in a container or CI cache:
+
+```sh
+FONTIST_PATH=~/.fontist-ci fontist update
+```
+
+Use `fontist install --location user` or `--location system` to install into the platform
+font directory instead of the Fontist directory.
+
+## Upgrading and removing Fontist
+
+```sh
+gem update fontist        # upgrade the gem
+fontist update            # refresh formulas
+gem uninstall fontist     # remove Fontist itself
+```
+
+To remove installed fonts, use `fontist uninstall "Font Name"` — see
+[Using Fontist](/guide/usage).
+
+## Troubleshooting
+
+### Permission errors
+
+Install into your user directory:
+
+```sh
+gem install fontist --user-install
+```
+
+### Native extension build failures
+
+Fontist's native dependencies need a compiler and Ruby headers:
+
+```sh
+# Debian / Ubuntu
+sudo apt install build-essential ruby-dev
+
+# Fedora / RHEL
+sudo dnf install gcc gcc-c++ make ruby-devel
+
+# macOS
+xcode-select --install
+```
+
+On Windows, make sure the RubyInstaller **DevKit** is installed and `ridk install` has been
+run (step 3 above).
+
+### Behind a proxy
+
+Fontist fetches formulas through Git, so configure Git's proxy settings:
+
+```sh
+git config --global http.proxy http://user:pass@proxyhost:port
+```
+
+### Formula not found
+
+Refresh the registry:
+
+```sh
+fontist update
+```
+
+## Next steps
+
+- [Using Fontist](/guide/usage) — install fonts, manifests, fontconfig, archives, and more
+- [Formula Structure Reference](/guide/formula-structure) — the formula YAML schema
+- [Create a Formula](/guide/create-formula) — package fonts that are not in the registry

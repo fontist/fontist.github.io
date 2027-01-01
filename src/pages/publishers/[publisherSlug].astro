@@ -1,0 +1,480 @@
+---
+// /publishers/<slug> — one featured open source publisher
+// (fontist/fontist.github.io#6). Formulas matching the publisher's rule are
+// listed with their families, styles, and licenses.
+import DefaultLayout from '../../layouts/DefaultLayout.astro'
+import { PUBLISHERS, publisherMatches, type Publisher } from '../../lib/publishers'
+import { loadAllFormulas } from '../../lib/formulas/loader'
+
+export async function getStaticPaths() {
+  return PUBLISHERS.map((publisher) => ({
+    params: { publisherSlug: publisher.slug },
+    props: { publisher },
+  }))
+}
+
+interface Props {
+  publisher: Publisher
+}
+
+const { publisher } = Astro.props
+
+let formulas: Awaited<ReturnType<typeof loadAllFormulas>> = []
+try {
+  formulas = await loadAllFormulas()
+} catch {}
+
+const matched = formulas.filter((f) => publisherMatches(publisher, f))
+const sorted = [...matched].sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+
+const familyNames = new Set<string>()
+for (const f of matched) for (const name of f.familyNames ?? []) familyNames.add(name)
+const styleCount = matched.reduce((n, f) => n + (f.styleCount || 0), 0)
+const openCount = matched.filter((f) => f.licenseCategory === 'open_source').length
+
+const licenseCounts = new Map<string, number>()
+for (const f of matched) {
+  const name = f.licenseName || 'Unknown'
+  licenseCounts.set(name, (licenseCounts.get(name) || 0) + 1)
+}
+const licenses = [...licenseCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
+
+// Sources have hundreds/thousands of formulas: link to the filtered registry
+// instead of listing them. Curated foundries show their full list.
+const showTable = matched.length > 0 && matched.length <= 60
+const browseHref = publisher.sourceType
+  ? `/v1/formulas?source=${publisher.sourceType}`
+  : '/v1/formulas'
+const example = sorted[0]
+const kindLabel = publisher.kind === 'source' ? 'Source collection' : 'Foundry / project'
+---
+
+<DefaultLayout
+  title={`${publisher.name} — Font publisher — Fontist`}
+  description={publisher.description}
+  canonical={`https://www.fontist.org/publishers/${publisher.slug}`}
+>
+  <div class="pd">
+    <nav class="pd-crumbs" aria-label="Breadcrumb">
+      <a href="/publishers">Publishers</a>
+      <span aria-hidden="true">›</span>
+      <span class="pd-crumbs-here">{publisher.name}</span>
+    </nav>
+
+    <header class="pd-hero">
+      <p class="pd-eyebrow">{kindLabel}</p>
+      <h1 class="pd-title">{publisher.name}</h1>
+      <p class="pd-deck">{publisher.description}</p>
+      <div class="pd-actions">
+        <a class="pd-btn pd-btn--ink" href={publisher.homepage} rel="noopener noreferrer">
+          Publisher website →
+        </a>
+        <a class="pd-btn" href={browseHref}>Browse formulas</a>
+      </div>
+    </header>
+
+    {matched.length > 0 && (
+      <section class="pd-stats" aria-label="Registry statistics">
+        <div class="pd-stat">
+          <span class="pd-stat-value">{matched.length.toLocaleString()}</span>
+          <span class="pd-stat-label">{matched.length === 1 ? 'formula' : 'formulas'}</span>
+        </div>
+        <div class="pd-stat">
+          <span class="pd-stat-value">{familyNames.size.toLocaleString()}</span>
+          <span class="pd-stat-label">{familyNames.size === 1 ? 'family' : 'families'}</span>
+        </div>
+        <div class="pd-stat">
+          <span class="pd-stat-value">{styleCount.toLocaleString()}</span>
+          <span class="pd-stat-label">{styleCount === 1 ? 'style' : 'styles'}</span>
+        </div>
+        <div class="pd-stat">
+          <span class="pd-stat-value">{openCount.toLocaleString()}</span>
+          <span class="pd-stat-label">openly licensed</span>
+        </div>
+      </section>
+    )}
+
+    {licenses.length > 0 && (
+      <section class="pd-section" aria-labelledby="pd-licenses-title">
+        <h2 id="pd-licenses-title" class="pd-section-title">Licenses</h2>
+        <ul class="pd-licenses">
+          {licenses.map(([name, count]) => (
+            <li class="pd-license">
+              <span class="pd-license-name">{name}</span>
+              <span class="pd-license-count">{count.toLocaleString()} {count === 1 ? 'formula' : 'formulas'}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {showTable && (
+      <section class="pd-section" aria-labelledby="pd-formulas-title">
+        <h2 id="pd-formulas-title" class="pd-section-title">
+          Formulas <span class="pd-section-count">{matched.length}</span>
+        </h2>
+        <div class="pd-table-wrap">
+          <table class="pd-table">
+            <thead>
+              <tr>
+                <th>Formula</th>
+                <th>Families</th>
+                <th>Styles</th>
+                <th>License</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((f) => (
+                <tr>
+                  <td>
+                    <a class="pd-formula-link" href={`/v1/formulas/${f.slug}`}>{f.name || f.formulaName}</a>
+                    <code class="pd-formula-key">{f.formulaName}</code>
+                  </td>
+                  <td class="pd-num">{f.familyCount}</td>
+                  <td class="pd-num">{f.styleCount}</td>
+                  <td class="pd-license-cell">{f.licenseName}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {matched.length > 60 && (
+      <section class="pd-section" aria-labelledby="pd-browse-title">
+        <h2 id="pd-browse-title" class="pd-section-title">
+          Formulas <span class="pd-section-count">{matched.length.toLocaleString()}</span>
+        </h2>
+        <p class="pd-browse-note">
+          This collection is generated from a public font library, so its full list lives in
+          the registry:
+        </p>
+        <a class="pd-btn pd-btn--ink" href={browseHref}>
+          Browse all {matched.length.toLocaleString()} formulas →
+        </a>
+      </section>
+    )}
+
+    {example && (
+      <section class="pd-section" aria-labelledby="pd-install-title">
+        <h2 id="pd-install-title" class="pd-section-title">Install</h2>
+        <pre class="pd-code"><code>{`fontist install "${example.name || example.formulaName}"`}</code></pre>
+        <p class="pd-install-note">
+          Any formula from this {publisher.kind === 'source' ? 'collection' : 'publisher'} installs the same
+          way — see <a href="/guide/usage#install-a-font-or-a-formula">Using Fontist</a>.
+        </p>
+      </section>
+    )}
+
+    {matched.length === 0 && (
+      <p class="pd-empty">
+        No formulas matched this publisher in the current registry. See the
+        <a href="/v1/formulas">full formula registry</a>.
+      </p>
+    )}
+
+    <nav class="pd-nav" aria-label="Other publishers">
+      <a href="/publishers">← All publishers</a>
+      <a href="/v1/formulas">Formula registry →</a>
+    </nav>
+  </div>
+</DefaultLayout>
+
+<style>
+  @reference "../../styles/main.css";
+
+  .pd {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4rem) clamp(20px, 4vw, 56px) 5rem;
+  }
+
+  .pd-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-mute);
+    margin-bottom: 2.5rem;
+  }
+
+  .pd-crumbs a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .pd-hero {
+    max-width: 780px;
+    margin-bottom: 2.5rem;
+  }
+
+  .pd-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin: 0 0 1rem;
+  }
+
+  .pd-title {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-style: italic;
+    font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    margin: 0 0 1.1rem;
+  }
+
+  .pd-deck {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 380;
+    font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    max-width: 44em;
+    margin: 0;
+  }
+
+  .pd-actions {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+  }
+
+  .pd-btn {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-rule-strong);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .pd-btn:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .pd-btn--ink {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .pd-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--color-rule);
+    border: 1px solid var(--color-rule);
+    margin-bottom: 2.5rem;
+  }
+
+  .pd-stat {
+    background: var(--color-paper);
+    padding: 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .pd-stat-value {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    color: var(--color-accent);
+    letter-spacing: -0.01em;
+  }
+
+  .pd-stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-mute);
+  }
+
+  .pd-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .pd-section-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0 0 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .pd-section-count {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-style: normal;
+    letter-spacing: 0.1em;
+    color: var(--color-mute);
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .pd-licenses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--color-rule);
+    border: 1px solid var(--color-rule);
+  }
+
+  .pd-license {
+    background: var(--color-paper);
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .pd-license-name {
+    font-size: 0.85rem;
+    color: var(--color-ink);
+  }
+
+  .pd-license-count {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-mute);
+  }
+
+  .pd-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-rule);
+  }
+
+  .pd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .pd-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-mute);
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+
+  .pd-table td {
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+    color: var(--color-ink-soft);
+  }
+
+  .pd-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .pd-formula-link {
+    color: var(--color-ink);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .pd-formula-link:hover {
+    color: var(--color-accent);
+  }
+
+  .pd-formula-key {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-mute);
+    margin-top: 0.15rem;
+  }
+
+  .pd-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .pd-license-cell {
+    font-size: 0.78rem;
+  }
+
+  .pd-code {
+    background: var(--color-term-bg);
+    color: var(--color-term-ink);
+    padding: 0.95rem 1.1rem;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 0;
+  }
+
+  .pd-install-note,
+  .pd-browse-note,
+  .pd-empty {
+    margin: 0.8rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+  }
+
+  .pd-install-note a,
+  .pd-empty a,
+  .pd-nav a {
+    color: var(--color-accent);
+  }
+
+  .pd-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .pd-nav a {
+    text-decoration: none;
+  }
+
+  @media (max-width: 700px) {
+    .pd-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

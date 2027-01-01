@@ -1,4 +1,4 @@
-import { ref, computed, watch, type Ref, type ComputedRef } from 'vue'
+import { ref, computed, watch, onMounted, type Ref, type ComputedRef } from 'vue'
 
 export interface AlphabetPaginatedBrowse<T> {
   searchQuery: Ref<string>
@@ -30,15 +30,17 @@ export function useAlphabetPaginatedBrowse<T>(
   const searchQuery = ref('')
   const currentPage = ref(1)
 
-  if (typeof window !== 'undefined') {
-    const q = new URLSearchParams(window.location.search).get('q')
+  // Read q/page after mount so the hydrated DOM matches the SSG markup.
+  onMounted(() => {
+    const params = new URLSearchParams(window.location.search)
+    const q = params.get('q')
     if (q) searchQuery.value = q
-    const p = new URLSearchParams(window.location.search).get('page')
+    const p = params.get('page')
     if (p) {
       const n = parseInt(p, 10)
       if (!isNaN(n) && n >= 1) currentPage.value = n
     }
-  }
+  })
 
   const filteredItems = computed(() => {
     if (!searchQuery.value || !searchAccessor) return items.value

@@ -1,5 +1,5 @@
 // Guide topic metadata — the structured data for /guide.
-// The actual long-form content lives as markdown in public/content/guide/{slug}.md.
+// The actual long-form content lives in src/content/guide/{slug}.mdx.
 
 export type TopicCategory = 'getting-started' | 'workflow' | 'typography' | 'legal'
 
@@ -15,6 +15,22 @@ export interface GuideTopic {
 }
 
 export const GUIDE_TOPICS: GuideTopic[] = [
+  {
+    slug: 'installation',
+    title: 'Installing Fontist',
+    blurb: 'Set up Fontist on Linux, macOS, and Windows — Ruby gem, standalone binary, .deb/.rpm, or GitHub Actions — and fetch the formula registry.',
+    category: 'getting-started',
+    readingMinutes: 4,
+    related: ['usage', 'what-is-formula', 'create-formula'],
+  },
+  {
+    slug: 'usage',
+    title: 'Using Fontist',
+    blurb: 'Install fonts and whole formulas, read status and list output, pin fonts with manifests, wire up fontconfig, and understand supported archives.',
+    category: 'getting-started',
+    readingMinutes: 7,
+    related: ['installation', 'formula-structure', 'private-repositories'],
+  },
   {
     slug: 'what-is-formula',
     title: 'What is a Formula?',
@@ -43,10 +59,10 @@ export const GUIDE_TOPICS: GuideTopic[] = [
   {
     slug: 'formula-structure',
     title: 'Formula Structure Reference',
-    blurb: 'The full anatomy of a formula file: resources, fonts, font_collections, hashes, and the metadata that ties them together.',
+    blurb: 'The full anatomy of a formula file — every field of the v5 JSON schema, the v6 font-metadata extension, and where the schemas are published.',
     category: 'workflow',
-    readingMinutes: 6,
-    related: ['what-is-formula', 'create-formula'],
+    readingMinutes: 10,
+    related: ['what-is-formula', 'create-formula', 'usage'],
   },
   {
     slug: 'static-and-variable-fonts',

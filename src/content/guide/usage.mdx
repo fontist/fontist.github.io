@@ -1,0 +1,229 @@
+---
+title: Using Fontist
+description: How to install a font or a formula, manage manifests, use fontconfig, work with archives, and run Fontist in CI.
+---
+
+This guide covers the day-to-day commands: installing fonts and whole formulas, finding what
+is installed, pinning fonts with manifests, wiring Fontist into fontconfig, and working with
+archives. If Fontist is not installed yet, start with
+[Installing Fontist](/guide/installation).
+
+## Install a font or a formula
+
+`fontist install` accepts a font name or a formula name:
+
+```sh
+# By font name — Fontist finds the matching formula
+fontist install "Roboto"
+
+# By formula name
+fontist install "roboto"
+
+# Several fonts at once
+fontist install "Fira Code" "Open Sans"
+```
+
+To install every font declared by a formula instead of resolving a single family, add
+`--formula` (or `-F`):
+
+```sh
+fontist install --formula "Roboto"
+```
+
+Common options:
+
+| Option | Alias | What it does |
+|--------|-------|--------------|
+| `--accept-all-licenses` | `-a` | Accept license agreements non-interactively |
+| `--hide-licenses` | `-h` | Do not print license texts |
+| `--version VERSION` | `-V` | Install a specific version of a font |
+| `--license TYPE` | | Only use formulas matching `open`, `proprietary`, or an SPDX id (e.g. `OFL-1.1`) |
+| `--format FORMAT` | | Install a format (`ttf`, `otf`, `woff`, `woff2`, `ttc`, `otc`), transcoding with Fontisan when needed |
+| `--static` / `--variable` / `--both` | | Choose static fonts, variable fonts, or both |
+| `--location LOCATION` | `-l` | Install to `fontist` (default), `user`, or `system` |
+| `--update-fontconfig` | `-u` | Refresh the fontconfig configuration after installing |
+| `--force` | `-f` | Install even if the font is already installed |
+| `--choose-formula` | | Pick interactively when several formulas match |
+
+Fonts are installed to `~/.fontist/fonts/` by default. Use
+`fontist install --location user "Roboto"` or `--location system "Roboto"` to place them in
+the platform font directory instead.
+
+## Find, check, and remove fonts
+
+```sh
+# List available and installed fonts (optionally filtered)
+fontist list "Roboto"
+
+# Show paths of installed fonts (optionally filtered)
+fontist status "Roboto"
+
+# Show every installed font on the system
+fontist status
+
+# Remove fonts installed by Fontist (alias: fontist remove)
+fontist uninstall "Roboto"
+```
+
+`fontist list` shows styles and whether each style is installed; `fontist status` prints the
+installed file paths.
+
+## Pin fonts with a manifest
+
+A manifest (`fonts.yml`) lists the fonts a project needs so every machine installs the same
+set:
+
+```yaml
+Roboto:
+  - Regular
+  - Bold
+Open Sans:
+Fira Code:
+```
+
+```sh
+# Install everything in the manifest (unattended)
+fontist manifest install fonts.yml --accept-all-licenses --hide-licenses
+
+# Get the installed paths as YAML for your build scripts
+fontist manifest locations fonts.yml
+```
+
+`fontist manifest locations fonts.yml` reports the resolved path of every requested font
+(and its styles) and is the supported way to discover paths programmatically. See the
+[GitHub Actions integration](/integrations/github-actions#manifests-and-caching) for
+caching manifests in CI.
+
+## Use Fontist with fontconfig
+
+Fontconfig is the font lookup system used by LibreOffice, GIMP, and many other desktop and
+rendering programs on Linux (and available on macOS and Windows). Point fontconfig at the
+Fontist font directory either during an install or on demand:
+
+```sh
+# Update fontconfig as part of an install
+fontist install --update-fontconfig "courier prime"
+
+# Or update it for everything already installed
+fontist fontconfig update
+
+# Remove the Fontist configuration again
+fontist fontconfig remove
+```
+
+`fontist fontconfig update` writes `~/.config/fontconfig/conf.d/10-fontist.conf` (under
+`$XDG_CONFIG_HOME` when set) and refreshes the font cache with `fc-cache`. It also writes
+`<alias binding="same">` rules for any font relationships (`substitutes_for`,
+`compatible_with`, `style_of`) declared by installed formulas, so applications asking for a
+substituted family can fall back to the related font. Inspect relationships with
+`fontist relationships "Font Name"`.
+
+## Archives, extraction, and formats
+
+Formulas download archives and extract fonts from them with
+[Omnizip](https://github.com/omnizip/omnizip). Extraction is recursive, so nested archives
+are handled too, and supports ZIP, 7z, RAR, TAR, gzip, CPIO, ISO, XAR, RPM, OLE/MSI, CAB
+(including CAB files wrapped in `.exe` installers), and further container formats exposed by
+Omnizip.
+
+In a formula, the optional `extract` block controls how a resource's archive is unpacked:
+
+```yaml
+extract:
+  format: zip          # archive format when it cannot be detected from the file
+  file: inner.zip      # inner file to extract from the archive
+  options:
+    fonts_sub_dir: fonts/otf   # subdirectory to take fonts from (e.g. zip's fonts_sub_dir)
+```
+
+`extract` may be a single object or a list of objects. `format` names the archive format
+(for example `zip`, `cab`, `exe`, `msi`, `gzip`, `tar`, `rpm`, `cpio` — all used by
+published formulas). The `resources` entry itself also carries a `format` field for the font
+format the files have (`ttf`, `otf`, `woff2`, `ttc`, `otc`, `dfont`). With
+`fontist install --format woff2`, Fontist picks a matching resource or transcodes the font
+with Fontisan.
+
+`fontist create-formula` understands the same archive formats and can build a formula from a
+URL or a local archive:
+
+```sh
+fontist create-formula https://example.com/fonts.zip
+fontist create-formula lato.zip --name "Lato"
+```
+
+See [Create a Formula](/guide/create-formula) and the
+[Formula Structure Reference](/guide/formula-structure) for the fields.
+
+## Create formulas and private repositories
+
+To package fonts that are not in the public registry:
+
+```sh
+# Generate a formula from an archive
+fontist create-formula https://example.com/acme-display.zip --name "Acme Display"
+
+# Register a private formula repository under a local name
+fontist repo setup acme https://example.com/acme/formulas.git
+
+# Refresh, list, and remove repositories
+fontist repo update acme
+fontist repo list
+fontist repo remove acme
+
+# Fonts from the repository are then installable by name
+fontist install "Acme Display"
+```
+
+Repositories can be HTTPS or SSH Git repositories, and private downloads can carry
+`headers` in their formula resources. The full walkthrough is in
+[Create a Formula](/guide/create-formula) and
+[Private Formula Repositories](/guide/private-repositories).
+
+## Use Fontist in CI
+
+Never answer license prompts in a pipeline — pass `--accept-all-licenses` (and usually
+`--hide-licenses`). Inside GitHub Actions, the official action installs Fontist and sets up
+caching:
+
+```yaml
+- name: Setup Fontist
+  uses: fontist/setup-fontist@v2
+
+- name: Install project fonts
+  run: fontist manifest install fonts.yml --accept-all-licenses --hide-licenses
+
+- name: Locate fonts
+  run: fontist manifest locations fonts.yml
+```
+
+Without the action, install the gem after setting up Ruby:
+
+```yaml
+- uses: ruby/setup-ruby@v1
+  with:
+    ruby-version: "3.2"
+- run: gem install fontist
+- run: fontist install --accept-all-licenses --hide-licenses "Roboto"
+```
+
+Runners that need a specific Ruby version, platform-restricted fonts, private repositories,
+and caching are covered in the [GitHub Actions integration](/integrations/github-actions).
+Docker and container recipes live in
+[Docker & Containers](/guide/use-cases/containerized).
+
+## Update Fontist and the formula registry
+
+```sh
+fontist update    # pull the latest formulas
+fontist version   # show Fontist version and formulas repository revision
+```
+
+If a font cannot be found, run `fontist update` and then `fontist list "Font Name"` to check
+the exact family and style names before retrying.
+
+## Next steps
+
+- [Installing Fontist](/guide/installation) — prerequisites and platform setup
+- [Formula Structure Reference](/guide/formula-structure) — the formula YAML schema
+- [Choosing a Formula](/guide/choosing-formula) — when several formulas provide a family
+- [GitHub Actions integration](/integrations/github-actions) — full CI reference

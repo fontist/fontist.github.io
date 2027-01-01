@@ -30,6 +30,8 @@ const STATIC_ROUTES = new Set([
   '/trust',
   '/use-cases',
   '/reports',
+  '/faq',
+  '/publishers',
 ])
 
 const audienceSlugs = new Set(AUDIENCES.map((a) => a.slug))

@@ -141,6 +141,8 @@ fontist install "Roboto Flex" --prefer-variable`,
       { value: '3', label: 'desktop platforms (Windows, Linux, macOS)' },
     ],
     related: [
+      { label: 'Installing Fontist', href: '/guide/installation', note: 'Guide' },
+      { label: 'Using Fontist', href: '/guide/usage', note: 'Guide' },
       { label: 'What is a Formula?', href: '/guide/what-is-formula', note: 'Guide' },
       { label: 'Choosing a Formula', href: '/guide/choosing-formula', note: 'Guide' },
       { label: 'Static and Variable Fonts', href: '/guide/static-and-variable-fonts', note: 'Guide' },
@@ -593,6 +595,7 @@ export const NAV_MENUS: NavMenu[] = [
         heading: 'Browse',
         links: [
           { href: '/v1/formulas', label: 'Formulas', sub: 'Installation recipes' },
+          { href: '/publishers', label: 'Publishers', sub: 'Open source font sources' },
           { href: '/families', label: 'Families', sub: 'Canonical font families' },
           { href: '/licenses', label: 'Licenses', sub: 'Permissions and SPDX' },
           { href: '/unicode', label: 'Unicode', sub: 'Blocks, scripts, and coverage' },
@@ -629,6 +632,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: 'Reference',
     links: [
       { href: '/guide', label: 'Practical guide' },
+      { href: '/faq', label: 'FAQ' },
       { href: '/integrations/github-actions', label: 'GitHub Actions' },
       { href: '/about', label: 'About Fontist' },
       { href: '/blog', label: 'News' },
@@ -639,6 +643,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: 'Registry',
     links: [
       { href: '/v1/formulas', label: 'Formulas' },
+      { href: '/publishers', label: 'Publishers' },
       { href: '/families', label: 'Families' },
       { href: '/licenses', label: 'Licenses' },
       { href: '/unicode', label: 'Unicode' },

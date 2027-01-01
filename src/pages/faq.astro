@@ -1,0 +1,275 @@
+---
+// /faq — the "How do I $X?" reference (fontist/fontist.github.io#24).
+// One page, grouped by task, each question anchor-linkable. The same data
+// powers FAQPage structured data for search engines.
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import { FAQ_GROUPS, allFaqItems, stripHtml } from '../lib/faq'
+
+const title = 'FAQ — Fontist'
+const description =
+  'Answers to common Fontist questions: installing Fontist, installing fonts and formulas, manifests, fontconfig, archives, private repositories, CI, and troubleshooting.'
+
+const faqJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allFaqItems().map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: stripHtml(item.answer),
+    },
+  })),
+})
+---
+
+<DefaultLayout
+  title={title}
+  description={description}
+  canonical="https://www.fontist.org/faq"
+>
+  <script slot="head" type="application/ld+json" set:html={faqJsonLd} />
+
+  <article class="faq">
+    <header class="faq-hero">
+      <p class="faq-eyebrow">FAQ</p>
+      <h1 class="faq-title">How do I <em>…</em>?</h1>
+      <p class="faq-deck">
+        Short answers to the questions that come up most — installing Fontist, getting fonts
+        onto a machine or CI runner, pinning versions, wiring up fontconfig, and authoring
+        formulas.
+      </p>
+      <div class="faq-rule" aria-hidden="true"></div>
+    </header>
+
+    <nav class="faq-toc" aria-label="FAQ sections">
+      {FAQ_GROUPS.map((group) => (
+        <a class="faq-toc-link" href={`#${group.id}`}>{group.title}</a>
+      ))}
+    </nav>
+
+    {FAQ_GROUPS.map((group) => (
+      <section class="faq-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+        <h2 class="faq-group-title" id={`${group.id}-title`}>{group.title}</h2>
+        <div class="faq-items">
+          {group.items.map((item) => (
+            <section class="faq-item" id={item.id} aria-labelledby={`${item.id}-q`}>
+              <h3 class="faq-q" id={`${item.id}-q`}>
+                <a class="faq-q-link" href={`#${item.id}`}>{item.question}</a>
+              </h3>
+              <div class="faq-a md-doc" set:html={item.answer} />
+            </section>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <footer class="faq-foot">
+      <p>
+        Didn’t find your question? Read the <a href="/guide">Typography Guide</a>, the
+        <a href="/guide/usage">usage guide</a>, or ask in
+        <a href="https://github.com/fontist/fontist/issues" rel="noopener">fontist/fontist issues</a>.
+      </p>
+    </footer>
+  </article>
+</DefaultLayout>
+
+<style>
+  @reference "../styles/main.css";
+
+  .faq {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(20px, 4vw, 56px) 5rem;
+  }
+
+  .faq-hero {
+    margin-bottom: 2rem;
+  }
+
+  .faq-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin: 0 0 1rem;
+  }
+
+  .faq-title {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-style: italic;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    margin: 0 0 1.25rem;
+  }
+
+  .faq-title em {
+    color: var(--color-accent);
+  }
+
+  .faq-deck {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 380;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    max-width: 44em;
+    margin: 0;
+  }
+
+  .faq-rule {
+    width: 40px;
+    height: 2px;
+    background: var(--color-accent);
+    margin-top: 2rem;
+  }
+
+  .faq-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    padding: 1rem 0 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+    margin-bottom: 2.5rem;
+  }
+
+  .faq-toc-link {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+  }
+
+  .faq-toc-link:hover {
+    border-color: var(--color-accent);
+  }
+
+  .faq-group {
+    margin-bottom: 3rem;
+  }
+
+  .faq-group-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .faq-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .faq-item {
+    scroll-margin-top: 5rem;
+  }
+
+  .faq-q {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 0.5rem;
+  }
+
+  .faq-q-link {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .faq-q-link:hover {
+    color: var(--color-accent);
+  }
+
+  .faq-a {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-ink-soft);
+  }
+
+  .faq-a :global(p) {
+    margin: 0 0 0.75em;
+  }
+
+  .faq-a :global(p:last-child),
+  .faq-a :global(ul:last-child),
+  .faq-a :global(ol:last-child),
+  .faq-a :global(pre:last-child) {
+    margin-bottom: 0;
+  }
+
+  .faq-a :global(a) {
+    color: var(--color-accent);
+  }
+
+  .faq-a :global(ul),
+  .faq-a :global(ol) {
+    margin: 0 0 0.75em;
+    padding-left: 1.25em;
+  }
+
+  .faq-a :global(li) {
+    margin-bottom: 0.3em;
+  }
+
+  .faq-a :global(li::marker) {
+    color: var(--color-accent);
+  }
+
+  .faq-a :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--color-paper-deep);
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    padding: 0.05em 0.3em;
+  }
+
+  .faq-a :global(pre) {
+    background: var(--color-term-bg);
+    color: var(--color-term-ink);
+    border-radius: 2px;
+    padding: 0.85rem 1rem;
+    margin: 0.5rem 0 0.85rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+
+  .faq-a :global(pre code) {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .faq-foot {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+  }
+
+  .faq-foot a {
+    color: var(--color-accent);
+  }
+</style>

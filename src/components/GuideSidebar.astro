@@ -141,5 +141,20 @@ const useCases = (await getCollection('guide'))
         </li>
       </ul>
     </section>
+
+    <section class="guide-sidebar-group">
+      <h2 class="guide-sidebar-heading">Help</h2>
+      <ul class="guide-sidebar-list">
+        <li>
+          <a
+            href="/faq"
+            class:list={['guide-sidebar-link', { 'is-active': isActive('/faq') }]}
+            aria-current={isActive('/faq') ? 'page' : undefined}
+          >
+            FAQ
+          </a>
+        </li>
+      </ul>
+    </section>
   </nav>
 </aside>
