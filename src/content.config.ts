@@ -11,6 +11,12 @@ const blog = defineCollection({
     date: z.union([z.string(), z.number(), z.date()]).transform(v =>
       v instanceof Date ? v.toISOString().slice(0, 10) : String(v)
     ),
+    // Optional substantive-update date and hero/OG image override; both feed
+    // the BlogPosting JSON-LD in src/lib/structured-data.ts.
+    updated: z.union([z.string(), z.number(), z.date()]).transform(v =>
+      v instanceof Date ? v.toISOString().slice(0, 10) : String(v)
+    ).optional(),
+    image: z.string().optional(),
     authors: z.array(z.string()).optional(),
   }),
 })

@@ -7,7 +7,9 @@ authors:
 date: 2026-04-14
 ---
 
-Fontist formulas have reached version 5.
+Fontist formulas have reached version 5, and you can now describe
+multi-format resources, variable fonts, and import provenance in a single
+formula.
 
 This release modernizes the formula schema for today's font ecosystem, where a
 single family can be available as desktop fonts, web fonts, static files,
@@ -45,7 +47,7 @@ homepage: https://quoteunquoteapps.com
 ```
 
 If `schema_version` is missing, Fontist continues to treat the formula as a v4
-formula. Existing private and custom formula repositories therefore keep
+formula, so your existing private and custom formula repositories keep
 working.
 
 The explicit version field matters because it gives Fontist a deterministic way
@@ -131,13 +133,13 @@ indicating that a WOFF2 version is available through the `woff2_static`
 resource.
 
 This means Fontist can tell that "Abel Regular" is available in both TTF and
-WOFF2. Users and tools can then request a format explicitly:
+WOFF2. You and your tools can then request a format explicitly:
 
 ```sh
 $ fontist install "Abel" --format woff2
 ```
 
-When the user requests a specific format, Fontist first looks for a resource
+When you request a specific format, Fontist first looks for a resource
 that already provides it. If no exact match exists, Fontist checks whether
 conversion from an available format is possible (for example, converting TTF to
 WOFF2). An exact-match resource is always preferred over conversion.
@@ -237,13 +239,13 @@ fonts:
 
 The `variable_axes` array appears on both resources and styles. They serve
 different purposes: on a resource, axes describe what the font file physically
-contains. On a style, axes describe what is available to the user across all
+contains. On a style, axes describe what is available to you across all
 resources for that style. Style-level axes are derived automatically during
 import and migration, so they stay in sync with the underlying resources.
 
 In practice the two lists are usually identical, but they can diverge when
-resources for the same style offer different axis sets. When that happens and a
-user requests specific axes, Fontist selects the resource that satisfies the
+resources for the same style offer different axis sets. When that happens and
+you request specific axes, Fontist selects the resource that satisfies the
 request.
 
 This enables capability-based workflows:
@@ -255,7 +257,7 @@ $ fontist install "Roboto Flex" --variable-axes wght,wdth
 $ fontist install "Roboto Flex" --prefer-variable
 ```
 
-Fontist can now answer questions such as "which fonts support weight and width
+You can now ask Fontist questions such as "which fonts support weight and width
 axes?" and "install the variable version when one is available."
 
 ## Import provenance
@@ -331,8 +333,8 @@ upstream has moved ahead.
 
 Formula v5 gives Fontist a richer view of each font family.
 
-For desktop use, Fontist can still install TTF or OTF files as before. For web
-projects, it can choose WOFF2 resources where they are available. For modern
+For desktop use, Fontist can still install TTF or OTF files as before. For your
+web projects, it can choose WOFF2 resources where they are available. For modern
 typography workflows, it can find and install variable fonts by supported axes.
 
 The new structure also helps formula maintainers. Imported formulas can record
@@ -341,12 +343,12 @@ installation behavior while gaining an explicit schema version.
 
 ## Migration
 
-The official Fontist formulas repository has been migrated to v5. The current
+We have migrated the official Fontist formulas repository to v5. The current
 repository contains more than 4,000 formula files, including Google Fonts,
 macOS supplementary fonts, Windows FOD fonts, SIL fonts, and
 manually-maintained formulas.
 
-For formula maintainers, the recommended path depends on the source:
+If you maintain formulas, the recommended path depends on the source:
 
 * Re-import generated formula sets such as Google Fonts, macOS fonts, and SIL
   fonts with `--schema-version=5`.
@@ -357,8 +359,8 @@ $ fontist migrate-formulas ./Formulas ./output --dry-run
 ```
 
 The migration keeps v4 compatibility in mind. A formula without
-`schema_version` is still treated as v4, and existing custom formulas continue
-to work.
+`schema_version` is still treated as v4, and your existing custom formulas
+continue to work.
 
 ## Conclusion
 
@@ -372,3 +374,7 @@ axes, and record where imported metadata came from.
 That structure gives Fontist the foundation for better format selection,
 variable font discovery, source auditing, and future schema evolution while
 preserving compatibility with existing v4 formulas.
+
+You can adopt v5 by re-importing or migrating your formulas with the commands
+above. If something does not behave as documented, please report it at the
+[Fontist issue tracker](https://github.com/fontist/fontist/issues).
