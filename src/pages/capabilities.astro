@@ -18,8 +18,8 @@ try {
 const proof = [
   { value: formulaCount > 0 ? formulaCount.toLocaleString() : '4,300+', label: 'installation formulas' },
   { value: openSourceCount > 0 ? openSourceCount.toLocaleString() : '2,200+', label: 'openly licensed' },
-  { value: '7', label: 'named validation profiles' },
-  { value: '41', label: 'Fontspector universal checks' },
+  { value: '21', label: 'named validation profiles' },
+  { value: '229', label: 'Fontspector parity checks' },
   { value: '22', label: 'license reference entries' },
   { value: '3', label: 'engine tiers: Ruby, native, FFI' },
 ]
@@ -37,7 +37,7 @@ const stack = [
     num: '02',
     name: 'Fontisan',
     role: 'Parse, validate, convert, subset, instance, and compile font files in every major format.',
-    spec: 'Ruby gem · Rust engine tiers · 7 validation profiles · UFO · color · variable',
+    spec: 'Ruby gem · Rust engine tiers · 21 validation profiles · UFO · color · variable',
     href: 'https://www.fontist.org/fontisan/',
     cta: 'Documentation',
   },
@@ -119,10 +119,10 @@ const groups = [
     num: '05',
     title: 'Validation',
     blurb:
-      'Profile-driven validation for font quality, installation safety, web readiness, and the Fontspector universal checks.',
+      'Profile-driven validation for font quality, installation safety, web readiness, and the Fontspector parity checks.',
     items: [
-      'Seven named validation profiles: indexability, usability, production, web, spec_compliance, fontspector, and default',
-      'The fontspector profile runs the 41 Fontspector universal checks',
+      '21 named validation profiles: indexability, usability, production, web, spec_compliance, fontspector, default, strict, and more',
+      'The fontspector profile runs the 229-check Fontspector parity union (153 implemented, 76 context-skipped)',
       'Single-font validation with fontisan validate and collection validation with fontisan validate-collection',
       'Validation, audit, scan, read, convert, subset, and instance run on any of three engine tiers with byte-identical results',
       'Reference timings on macOS arm64: audit 30x, audit_dir 8.2x, scan 3.9x versus the pure Ruby tier',
@@ -204,7 +204,7 @@ const comparisonRows: { label: string; cells: string[] }[] = [
   },
   {
     label: 'Font validation profiles',
-    cells: ['7 profiles, 41 Fontspector checks', 'No', 'No', 'No', 'Yes (Python toolchain)'],
+    cells: ['21 profiles, 229 Fontspector parity checks', 'No', 'No', 'No', 'Yes (Python toolchain)'],
   },
   {
     label: 'Works without a Python toolchain',
