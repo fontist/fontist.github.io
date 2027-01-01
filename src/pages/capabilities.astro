@@ -5,6 +5,7 @@
 import DefaultLayout from '../layouts/DefaultLayout.astro'
 import { loadAllFormulas } from '../lib/formulas/loader'
 import { bucketFormulas } from '../lib/licenses/classifier'
+import { funnelLink } from '../lib/funnel'
 
 let formulaCount = 0
 let openSourceCount = 0
@@ -58,6 +59,11 @@ const stack = [
     cta: 'How releases ship',
   },
 ]
+
+const funnel = (href: string, placement: string, step?: 'docs' | 'install') =>
+  funnelLink(href, { medium: 'capabilities', campaign: 'capabilities', content: placement, step })
+
+const stackLinks = stack.map((s, i) => funnel(s.href, `stack-${i + 1}`))
 
 const groups = [
   {
@@ -233,9 +239,9 @@ const comparisonRows: { label: string; cells: string[] }[] = [
       </p>
       <div class="cap-actions">
         <a class="cap-btn cap-btn--ink" href="/use-cases">Find your use case →</a>
-        <a class="cap-btn" href="/trust">Trust &amp; provenance</a>
-        <a class="cap-btn" href="https://www.fontist.org/fontist/">Fontist docs</a>
-        <a class="cap-btn" href="https://www.fontist.org/fontisan/">Fontisan docs</a>
+        <a class="cap-btn" {...funnel('/trust', 'hero-trust', 'docs')}>Trust &amp; provenance</a>
+        <a class="cap-btn" {...funnel('https://www.fontist.org/fontist/', 'hero-fontist-docs', 'docs')}>Fontist docs</a>
+        <a class="cap-btn" {...funnel('https://www.fontist.org/fontisan/', 'hero-fontisan-docs', 'docs')}>Fontisan docs</a>
       </div>
     </header>
 
@@ -245,13 +251,13 @@ const comparisonRows: { label: string; cells: string[] }[] = [
         <p class="cap-head-sub">Four parts, one pipeline</p>
       </div>
       <div class="cap-stack">
-        {stack.map((s) => (
+        {stack.map((s, i) => (
           <div class="cap-stack-card">
             <div class="cap-stack-num">{s.num}</div>
             <h3 class="cap-stack-name">{s.name}</h3>
             <p class="cap-stack-role">{s.role}</p>
             <p class="cap-stack-spec">{s.spec}</p>
-            <a class="cap-stack-link" href={s.href} rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{s.cta} →</a>
+            <a class="cap-stack-link" {...stackLinks[i]} rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{s.cta} →</a>
           </div>
         ))}
       </div>
@@ -316,7 +322,7 @@ const comparisonRows: { label: string; cells: string[] }[] = [
         Comparisons describe typical default workflows. A project can combine categories — for
         example, a web font CDN with Fontist for document builds — and many teams will. For a
         fuller account of integrity, licensing, and release practices, see
-        <a href="/trust">Trust &amp; provenance</a>.
+        <a href="/trust" {...funnel('/trust', 'compare-trust', 'docs')}>Trust &amp; provenance</a>.
       </p>
     </section>
 
@@ -342,13 +348,13 @@ fontisan validate ~/.fontist/fonts/Roboto-Regular.ttf -t production`}</code></pr
         <span class="cap-link-body">Developer, publishing, CI, licensing, and AI document workflows with quickstarts.</span>
         <span class="cap-link-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="cap-link-card" href="/trust">
+      <a class="cap-link-card" {...funnel('/trust', 'link-trust', 'docs')}>
         <span class="cap-link-kicker">Platform</span>
         <span class="cap-link-title">Trust &amp; provenance</span>
         <span class="cap-link-body">Checksums, import provenance, license classification, and release integrity.</span>
         <span class="cap-link-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="cap-link-card" href="/guide">
+      <a class="cap-link-card" {...funnel('/guide', 'link-guide', 'docs')}>
         <span class="cap-link-kicker">Guide</span>
         <span class="cap-link-title">The Typography Guide</span>
         <span class="cap-link-body">Concepts, authoring, static vs variable fonts, and private repositories.</span>

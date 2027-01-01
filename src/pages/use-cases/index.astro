@@ -7,6 +7,7 @@ import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { AUDIENCES, GUIDE_USE_CASES } from '../../lib/site-ia'
 import { loadAllFormulas } from '../../lib/formulas/loader'
 import { bucketFormulas } from '../../lib/licenses/classifier'
+import { funnelLink } from '../../lib/funnel'
 
 let formulaCount = 0
 let openSourceCount = 0
@@ -26,6 +27,9 @@ const proof = [
   { value: '41', label: 'Fontspector universal checks' },
   { value: '22', label: 'license reference entries' },
 ]
+
+const funnel = (href: string, placement: string, step?: 'docs' | 'install') =>
+  funnelLink(href, { medium: 'use-cases', campaign: 'use-cases-hub', content: placement, step })
 ---
 
 <DefaultLayout
@@ -72,7 +76,7 @@ const proof = [
         <ul class="sx-jobs">
           {GUIDE_USE_CASES.map((g) => (
             <li>
-              <a class="sx-job" href={`/guide/use-cases/${g.slug}`}>
+              <a class="sx-job" {...funnel(`/guide/use-cases/${g.slug}`, `job-${g.slug}`, 'docs')}>
                 <span class="sx-job-title">{g.title}</span>
                 <span class="sx-job-blurb">{g.blurb}</span>
                 <span class="sx-job-arrow" aria-hidden="true">→</span>
@@ -94,8 +98,8 @@ fontist status "Roboto"`}</code></pre>
           platform font directory.
         </p>
         <div class="sx-actions">
-          <a class="sx-btn sx-btn--ink" href="https://www.fontist.org/fontist/">Fontist docs →</a>
-          <a class="sx-btn" href="https://www.fontist.org/fontisan/">Fontisan docs →</a>
+          <a class="sx-btn sx-btn--ink" {...funnel('https://www.fontist.org/fontist/', 'quickstart-fontist-docs', 'docs')}>Fontist docs →</a>
+          <a class="sx-btn" {...funnel('https://www.fontist.org/fontisan/', 'quickstart-fontisan-docs', 'docs')}>Fontisan docs →</a>
         </div>
       </aside>
     </section>
@@ -112,19 +116,19 @@ fontist status "Roboto"`}</code></pre>
     )}
 
     <section class="sx-section sx-links" aria-label="Platform pages">
-      <a class="sx-link-card" href="/capabilities">
+      <a class="sx-link-card" {...funnel('/capabilities', 'link-capabilities', 'docs')}>
         <span class="sx-link-eyebrow">Platform</span>
         <span class="sx-link-title">Capabilities</span>
         <span class="sx-link-body">Install, license, convert, validate, subset, instance, and build fonts — the whole stack in one place.</span>
         <span class="sx-link-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="sx-link-card" href="/trust">
+      <a class="sx-link-card" {...funnel('/trust', 'link-trust', 'docs')}>
         <span class="sx-link-eyebrow">Platform</span>
         <span class="sx-link-title">Trust &amp; provenance</span>
         <span class="sx-link-body">Checksums, import provenance, license classification, and how releases are published.</span>
         <span class="sx-link-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="sx-link-card" href="/guide">
+      <a class="sx-link-card" {...funnel('/guide', 'link-guide', 'docs')}>
         <span class="sx-link-eyebrow">Reference</span>
         <span class="sx-link-title">The Typography Guide</span>
         <span class="sx-link-body">Concepts, formula authoring, static vs variable fonts, private repositories, and job guides.</span>

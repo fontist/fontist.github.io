@@ -6,6 +6,12 @@
     "description": "The Fontist team wishes the community a happy New Year and reviews 2026: Formula v5, Windows Features on Demand, the pure-Ruby UFO compilation pipeline, and the Fontisan family with its Rust engine and language faces. The post also records the surfaces the current implementation does not serve, so the boundaries sit beside the claims."
   },
   {
+    "slug": "2027-01-01-state-of-the-font-supply-chain",
+    "title": "State of the font supply chain 2027",
+    "date": "2027-01-01",
+    "description": "The 2027 annual report on the font supply chain: Unicode 18.0.0, ISO/IEC 14496-22:2026, CISA's 2026 SBOM minimum elements, CycloneDX and SPDX, OFL 1.1 and licensing practice, self-hosting delivery trends, and Fontist's registry snapshot."
+  },
+  {
     "slug": "2026-07-05-ufo-pipeline",
     "title": "UFO compilation pipeline in pure Ruby",
     "date": "2026-07-05",

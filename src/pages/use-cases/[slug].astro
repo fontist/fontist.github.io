@@ -5,6 +5,7 @@
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { AUDIENCES, GUIDE_USE_CASES } from '../../lib/site-ia'
 import { loadAllFormulas } from '../../lib/formulas/loader'
+import { funnelLink } from '../../lib/funnel'
 
 export async function getStaticPaths() {
   return AUDIENCES.map((audience) => ({
@@ -36,6 +37,24 @@ const primaryCta = {
   licensing: { href: '/licenses', label: 'Browse the license reference' },
   'ai-pipelines': { href: '/capabilities', label: 'See all capabilities' },
 }[a.slug] ?? { href: 'https://www.fontist.org/fontist/', label: 'Get started' }
+
+// Privacy-respecting funnel attribution for this audience landing page.
+// Internal links are tagged with data attributes only; cross-property docs
+// and install links also carry the UTM taxonomy in reports/FUNNEL-ANALYTICS.md.
+const campaign = `use-case-${a.slug}`
+const funnel = (href: string, placement: string, step?: 'docs' | 'install') =>
+  funnelLink(href, { medium: 'use-case', campaign, content: placement, step })
+
+const primaryLink = funnel(primaryCta.href, 'hero-primary')
+const capabilitiesLink = funnel('/capabilities', 'hero-capabilities', 'docs')
+const outcomeLinks = a.outcomes.map((o, i) =>
+  o.href ? funnel(o.href, `outcome-${i + 1}`) : null,
+)
+const relatedLinks = a.related.map((r, i) => funnel(r.href, `related-${i + 1}`))
+const guideLinksTagged = guideLinks.map((g) => ({
+  ...g,
+  attrs: funnel(`/guide/use-cases/${g.slug}`, `guide-${g.slug}`, 'docs'),
+}))
 ---
 
 <DefaultLayout
@@ -55,8 +74,8 @@ const primaryCta = {
       <h1 class="ua-title">{a.title}</h1>
       <p class="ua-deck">{a.deck}</p>
       <div class="ua-actions">
-        <a class="ua-btn ua-btn--ink" href={primaryCta.href}>{primaryCta.label} →</a>
-        <a class="ua-btn" href="/capabilities">Capabilities</a>
+        <a class="ua-btn ua-btn--ink" {...primaryLink}>{primaryCta.label} →</a>
+        <a class="ua-btn" {...capabilitiesLink}>Capabilities</a>
         <a class="ua-btn" href="/use-cases">All use cases</a>
       </div>
     </header>
@@ -82,12 +101,12 @@ const primaryCta = {
         <p class="ua-section-sub">{a.outcomes.length} capabilities mapped to this workflow</p>
       </div>
       <div class="ua-grid ua-grid--2">
-        {a.outcomes.map((o) => (
+        {a.outcomes.map((o, i) => (
           <div class="ua-outcome">
             <h3 class="ua-outcome-title">{o.title}</h3>
             <p class="ua-outcome-body">{o.body}</p>
-            {o.href && (
-              <a class="ua-outcome-link" href={o.href} rel={o.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            {o.href && outcomeLinks[i] && (
+              <a class="ua-outcome-link" {...outcomeLinks[i]} rel={o.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
                 {o.linkLabel || 'Learn more'} →
               </a>
             )}
@@ -130,9 +149,9 @@ const primaryCta = {
           <p class="ua-section-sub">Documentation, guides, and reference</p>
         </div>
         <ul class="ua-links">
-          {a.related.map((r) => (
+          {a.related.map((r, i) => (
             <li>
-              <a class="ua-link" href={r.href} rel={r.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+              <a class="ua-link" {...relatedLinks[i]} rel={r.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
                 <span class="ua-link-label">{r.label}</span>
                 {r.note && <span class="ua-link-note">{r.note}</span>}
                 <span class="ua-link-arrow" aria-hidden="true">→</span>
@@ -147,9 +166,9 @@ const primaryCta = {
           <p class="ua-eyebrow">From the guide</p>
           <h2 id="ua-guides-title" class="ua-guides-title">Job guides</h2>
           <ul class="ua-guide-list">
-            {guideLinks.map((g) => (
+            {guideLinksTagged.map((g) => (
               <li>
-                <a class="ua-guide-link" href={`/guide/use-cases/${g.slug}`}>
+                <a class="ua-guide-link" {...g.attrs}>
                   <span class="ua-guide-title">{g.title}</span>
                   <span class="ua-guide-blurb">{g.blurb}</span>
                 </a>
